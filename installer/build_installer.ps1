@@ -43,6 +43,17 @@ if ($LASTEXITCODE -ne 0) {
 if (-not (Test-Path $portableExe)) {
     throw "Publish completed but expected executable was not found: $portableExe"
 }
+# LibVLC plugin cache: without it every app start loads all ~320 plugin DLLs.
+# Each step runs in a child process so the LibVLC DLLs are unlocked again before packaging.
+Write-Host "Creating LibVLC plugin cache..." -ForegroundColor Yellow
+$cacheScript = Join-Path $PSScriptRoot "vlc_plugin_cache.ps1"
+$libVlcDir = Join-Path $publishDir "libvlc\win-x64"
+$powerShellExe = (Get-Process -Id $PID).Path
+& $powerShellExe -NoProfile -ExecutionPolicy Bypass -File $cacheScript -LibVlcDir $libVlcDir
+if ($LASTEXITCODE -ne 0) { throw "Creating the LibVLC plugin cache failed." }
+& $powerShellExe -NoProfile -ExecutionPolicy Bypass -File $cacheScript -LibVlcDir $libVlcDir -CheckOnly
+if ($LASTEXITCODE -ne 0) { throw "The LibVLC plugin cache is not usable." }
+
 $exeInfo = Get-Item $portableExe
 $assemblyInfo = Get-Item -LiteralPath (Join-Path $publishDir "VTMediaConvert.dll")
 $issVersionLine = Select-String -Path (Join-Path $rootDir "VTMediaConvert.iss") -Pattern '^#define MyAppVersion "([^"]+)"' | Select-Object -First 1

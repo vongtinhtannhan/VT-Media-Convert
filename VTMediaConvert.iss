@@ -4,7 +4,7 @@
 ; Dòng lệnh: Setup.exe /PORTABLE=1 chọn sẵn chế độ Portable; /SILENT /PORTABLE=1 /DIR="D:\VTMC" cài Portable im lặng.
 
 #define MyAppName "VT Media Convert"
-#define MyAppVersion "1.0.31"
+#define MyAppVersion "1.0.32"
 #define MyAppPublisher "VPP Đặng Ngoan"
 #define MyAppAuthor "Vong Tình Tán Nhân"
 #define MyAppURL "http://vppdangngoan.shop/"
@@ -38,6 +38,8 @@ PrivilegesRequired=admin
 PrivilegesRequiredOverridesAllowed=dialog commandline
 Compression=lzma2/max
 SolidCompression=yes
+; Cache plugin LibVLC (plugins.dat) so khớp thời gian sửa tệp: lưu theo UTC để đúng ở mọi múi giờ.
+TimeStampsInUTC=yes
 WizardStyle=modern
 DisableProgramGroupPage=yes
 ; Chế độ Portable: không tạo gỡ cài đặt / mục Add-Remove Programs.
