@@ -1,0 +1,146 @@
+<Window x:Class="VTMediaConvert.Controls.VideoToolsWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
+        xmlns:controls="clr-namespace:VTMediaConvert.Controls"
+        Title="Công cụ video" Width="920" Height="720" MinWidth="700" MinHeight="560"
+        Background="{DynamicResource Surface0}" Foreground="{DynamicResource TextPrimary}"
+        WindowStartupLocation="CenterOwner">
+    <Window.Resources>
+        <BooleanToVisibilityConverter x:Key="ShowWhenTrue"/>
+    </Window.Resources>
+    <Grid Margin="14">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+
+        <TabControl x:Name="Tabs">
+            <!-- Cut and GIF -->
+            <TabItem Header="Cắt video &amp; GIF">
+                <Grid Margin="0,10,0,0">
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="*"/>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="Auto"/>
+                    </Grid.RowDefinitions>
+
+                    <DockPanel Margin="0,0,0,8">
+                        <ui:Button Command="{Binding ChooseVideoToolFileCommand}" Content="Mở video…" Appearance="Primary" Margin="0,0,10,0"/>
+                        <TextBlock Text="{Binding VideoToolFileName}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" ToolTip="{Binding VideoToolFile}"/>
+                    </DockPanel>
+
+                    <Border x:Name="PreviewHost" Grid.Row="1" Background="Black" MinHeight="200"/>
+
+                    <StackPanel Grid.Row="2" Margin="0,8,0,0">
+                        <DockPanel>
+                            <ui:Button x:Name="PlayButton" Content="▶ / ⏸" Click="PlayPause_Click" Margin="0,0,10,0" ToolTip="Phát / tạm dừng (Space)"/>
+                            <TextBlock x:Name="PositionText" DockPanel.Dock="Right" Text="00:00:00.0" VerticalAlignment="Center" Margin="10,0,0,0"/>
+                            <Slider x:Name="PositionSlider" Minimum="0" Maximum="{Binding VideoToolDurationSeconds}" VerticalAlignment="Center"
+                                    IsMoveToPointEnabled="True" ValueChanged="Position_ValueChanged" AutomationProperties.Name="Vị trí xem"/>
+                        </DockPanel>
+
+                        <!-- One bar, two handles: green = start, red = end; the frames behind show what is where. -->
+                        <Grid Height="64" Margin="0,8,0,0" Background="{DynamicResource Surface1}">
+                            <Image x:Name="Filmstrip" Stretch="Fill" Opacity="0.9" IsHitTestVisible="False"/>
+                            <controls:TrimWaveformView x:Name="CutBar"
+                                                       Duration="{Binding VideoToolDurationSeconds}"
+                                                       StartSeconds="{Binding VideoMarkInSeconds, Mode=TwoWay}"
+                                                       EndSeconds="{Binding VideoMarkOutSeconds, Mode=TwoWay}"
+                                                       SeekRequested="CutBar_SeekRequested"
+                                                       AutomationProperties.Name="Thanh chọn đoạn cắt"
+                                                       ToolTip="Kéo tay xanh (đầu) và đỏ (cuối) để chọn đoạn • Kéo trên vùng trống để chọn đoạn mới • Nhấp để tua"/>
+                        </Grid>
+                        <WrapPanel Margin="0,8,0,0">
+                            <ui:Button Content="Đặt điểm đầu (I)" Click="MarkIn_Click" Margin="0,0,8,0"/>
+                            <ui:Button Content="Đặt điểm cuối (O)" Click="MarkOut_Click" Margin="0,0,8,0"/>
+                            <ui:Button Content="Chọn cả video" Click="SelectAll_Click"/>
+                        </WrapPanel>
+                        <TextBlock Text="{Binding VideoSelectionText}" Margin="0,6,0,0" Foreground="{DynamicResource TextSecondary}"/>
+                    </StackPanel>
+
+                    <StackPanel Grid.Row="3" Margin="0,10,0,0" IsEnabled="{Binding HasVideoToolFile}">
+                        <WrapPanel>
+                            <ui:Button Command="{Binding TrimVideoPreciseCommand}" Content="Cắt chính xác" Appearance="Primary" Margin="0,0,8,4"
+                                       ToolTip="Mã hoá lại đoạn chọn (H.264): đúng từng khung hình"/>
+                            <ui:Button Command="{Binding TrimVideoFastCommand}" Content="Cắt nhanh" Margin="0,0,24,4"
+                                       ToolTip="Không mã hoá lại: rất nhanh, giữ nguyên chất lượng"/>
+                            <ui:Button Command="{Binding ExportGifCommand}" Content="Xuất GIF" Margin="0,0,8,4" ToolTip="Đoạn chọn tối đa 60 giây"/>
+                            <TextBlock Text="rộng" VerticalAlignment="Center" Margin="0,0,4,4"/>
+                            <ComboBox x:Name="GifWidthBox" SelectedItem="{Binding GifWidth}" Width="90" Margin="0,0,8,4" AutomationProperties.Name="Chiều rộng GIF"/>
+                            <TextBlock Text="khung/giây" VerticalAlignment="Center" Margin="0,0,4,4"/>
+                            <ComboBox x:Name="GifFpsBox" SelectedItem="{Binding GifFps}" Width="70" Margin="0,0,0,4" AutomationProperties.Name="Khung hình mỗi giây của GIF"/>
+                        </WrapPanel>
+                        <TextBlock Text="Cắt nhanh chỉ cắt được ở khung hình khoá nên điểm đầu và cuối có thể lệch vài giây." FontSize="12"
+                                   Foreground="{DynamicResource TextSecondary}" TextWrapping="Wrap"/>
+                    </StackPanel>
+                </Grid>
+            </TabItem>
+
+            <!-- Merge -->
+            <TabItem Header="Ghép video">
+                <Grid Margin="0,10,0,0">
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="*"/>
+                        <RowDefinition Height="Auto"/>
+                    </Grid.RowDefinitions>
+                    <WrapPanel Margin="0,0,0,8">
+                        <ui:Button Command="{Binding ChooseMergeVideosCommand}" Content="Thêm video…" Appearance="Primary" Margin="0,0,8,0"/>
+                        <ui:Button Content="Lên" Command="{Binding MoveMergeVideoUpCommand}" CommandParameter="{Binding SelectedItem, ElementName=MergeList}" Margin="0,0,4,0"/>
+                        <ui:Button Content="Xuống" Command="{Binding MoveMergeVideoDownCommand}" CommandParameter="{Binding SelectedItem, ElementName=MergeList}" Margin="0,0,4,0"/>
+                        <ui:Button Content="Bỏ khỏi danh sách" Command="{Binding RemoveMergeVideoCommand}" CommandParameter="{Binding SelectedItem, ElementName=MergeList}"/>
+                    </WrapPanel>
+                    <ListBox x:Name="MergeList" Grid.Row="1" ItemsSource="{Binding MergeVideos}" AllowDrop="True"
+                             HorizontalContentAlignment="Stretch"
+                             Drop="MergeList_Drop" DragOver="MergeList_DragOver" DragLeave="MergeList_DragLeave"
+                             PreviewMouseMove="MergeList_PreviewMouseMove" KeyDown="MergeList_KeyDown"
+                             PreviewMouseLeftButtonDown="MergeList_PreviewMouseLeftButtonDown"
+                             AutomationProperties.Name="Danh sách video cần ghép">
+                        <ListBox.ItemTemplate>
+                            <DataTemplate>
+                                <Border x:Name="Row" BorderThickness="0,3,0,0" BorderBrush="Transparent" Padding="4,5" Background="Transparent">
+                                    <Grid>
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="22"/>
+                                            <ColumnDefinition Width="30"/>
+                                            <ColumnDefinition Width="*"/>
+                                        </Grid.ColumnDefinitions>
+                                        <TextBlock Text="⠿" FontSize="16" VerticalAlignment="Center" Foreground="{DynamicResource TextSecondary}"
+                                                   Cursor="SizeAll" ToolTip="Kéo để đổi thứ tự"/>
+                                        <TextBlock Grid.Column="1" Text="{Binding Number}" FontWeight="SemiBold" VerticalAlignment="Center"
+                                                   Foreground="{DynamicResource Accent}"/>
+                                        <StackPanel Grid.Column="2">
+                                            <TextBlock Text="{Binding Name}" TextTrimming="CharacterEllipsis" ToolTip="{Binding Path}"/>
+                                            <TextBlock Text="{Binding Detail}" FontSize="12" Foreground="{DynamicResource TextSecondary}"/>
+                                        </StackPanel>
+                                    </Grid>
+                                </Border>
+                                <DataTemplate.Triggers>
+                                    <DataTrigger Binding="{Binding IsDropTarget}" Value="True">
+                                        <Setter TargetName="Row" Property="BorderBrush" Value="{DynamicResource Accent}"/>
+                                    </DataTrigger>
+                                </DataTemplate.Triggers>
+                            </DataTemplate>
+                        </ListBox.ItemTemplate>
+                    </ListBox>
+                    <StackPanel Grid.Row="2" Margin="0,8,0,0">
+                        <TextBlock Text="{Binding MergeSummaryText}" TextWrapping="Wrap" Margin="0,0,0,4"/>
+                        <TextBlock Text="Kéo tệp video từ Explorer vào để thêm; kéo tay ⠿ để đổi thứ tự (thả vào khoảng trống = xuống cuối); Delete = bỏ khỏi danh sách."
+                                   FontSize="12" Foreground="{DynamicResource TextSecondary}" TextWrapping="Wrap" Margin="0,0,0,8"/>
+                        <ui:Button Command="{Binding MergeSelectedVideosCommand}" Content="Ghép video" Appearance="Primary" HorizontalAlignment="Left"/>
+                    </StackPanel>
+                </Grid>
+            </TabItem>
+        </TabControl>
+
+        <DockPanel Grid.Row="1" Margin="0,10,0,0">
+            <ui:Button DockPanel.Dock="Right" Command="{Binding CancelVideoToolCommand}" Content="Dừng" Margin="10,0,0,0"
+                       Visibility="{Binding IsVideoToolBusy, Converter={StaticResource ShowWhenTrue}}"/>
+            <ProgressBar DockPanel.Dock="Right" Width="180" Height="6" Maximum="100" Value="{Binding VideoToolProgress}" Margin="10,0,0,0"
+                         Visibility="{Binding IsVideoToolBusy, Converter={StaticResource ShowWhenTrue}}"/>
+            <TextBlock Text="{Binding VideoToolStatus}" TextTrimming="CharacterEllipsis" ToolTip="{Binding VideoToolStatus}" VerticalAlignment="Center"/>
+        </DockPanel>
+    </Grid>
+</Window>

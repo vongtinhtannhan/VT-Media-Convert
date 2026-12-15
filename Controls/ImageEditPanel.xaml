@@ -1,0 +1,39 @@
+<UserControl x:Class="VTMediaConvert.Controls.ImageEditPanel"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml">
+    <StackPanel Margin="0,0,0,8">
+        <TextBlock Text="XOAY, CẮT &amp; WATERMARK" FontSize="12" FontWeight="Bold" Foreground="{DynamicResource TextMuted}" Margin="0,0,0,6"/>
+
+        <ComboBox ItemsSource="{Binding ImageRotationChoices}" SelectedValue="{Binding SelectedImageRotation}"
+                  SelectedValuePath="Value" DisplayMemberPath="Label" Height="34" Margin="0,0,0,6"
+                  AutomationProperties.Name="Xoay ảnh"/>
+        <CheckBox IsChecked="{Binding FlipImageHorizontal}" Content="Lật ngang (đối xứng gương)" FontSize="12" Margin="0,0,0,6"/>
+        <ComboBox ItemsSource="{Binding ImageCropChoices}" SelectedValue="{Binding SelectedImageCrop}"
+                  SelectedValuePath="Value" DisplayMemberPath="Label" Height="34" Margin="0,0,0,8"
+                  AutomationProperties.Name="Cắt ảnh theo tỉ lệ"
+                  ToolTip="Cắt lấy phần giữa lớn nhất theo tỉ lệ đã chọn"/>
+
+        <Grid Margin="0,0,0,4">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*"/>
+                <ColumnDefinition Width="Auto"/>
+            </Grid.ColumnDefinitions>
+            <ui:Button Command="{Binding ChooseWatermarkCommand}" Content="Chọn watermark…" Height="32" HorizontalAlignment="Stretch"
+                       ToolTip="Ảnh logo được thu còn tối đa 1/4 chiều rộng ảnh"/>
+            <ui:Button Grid.Column="1" Command="{Binding ClearWatermarkCommand}" Content="Bỏ" Height="32" Margin="6,0,0,0"
+                       IsEnabled="{Binding HasWatermark}"/>
+        </Grid>
+        <TextBlock Text="{Binding WatermarkName}" FontSize="12" Foreground="{DynamicResource TextSecondary}" TextTrimming="CharacterEllipsis"
+                   ToolTip="{Binding WatermarkPath}" Margin="0,0,0,4"/>
+
+        <StackPanel IsEnabled="{Binding HasWatermark}">
+            <ComboBox ItemsSource="{Binding WatermarkPositionChoices}" SelectedValue="{Binding SelectedWatermarkPosition}"
+                      SelectedValuePath="Value" DisplayMemberPath="Label" Height="34" Margin="0,0,0,6"
+                      AutomationProperties.Name="Vị trí watermark"/>
+            <TextBlock Text="{Binding WatermarkOpacity, StringFormat=Độ đậm: {0:P0}}" FontSize="12" Foreground="{DynamicResource TextSecondary}"/>
+            <Slider Value="{Binding WatermarkOpacity}" Minimum="0.1" Maximum="1" TickFrequency="0.05" IsSnapToTickEnabled="True"
+                    AutomationProperties.Name="Độ đậm watermark"/>
+        </StackPanel>
+    </StackPanel>
+</UserControl>

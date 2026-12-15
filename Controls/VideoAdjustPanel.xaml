@@ -1,0 +1,40 @@
+<UserControl x:Class="VTMediaConvert.Controls.VideoAdjustPanel"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml">
+    <Expander Header="Xoay, phụ đề, tốc độ, âm lượng, logo" Margin="0,0,0,10"
+              ToolTip="Các chỉnh sửa này cần mã hoá lại video (không dùng được với Stream Copy). Khi đổi tốc độ, âm lượng, chèn phụ đề hoặc logo, video gốc luôn được giữ lại.">
+        <StackPanel Margin="0,8,0,0">
+            <TextBlock Text="Xoay hình" FontSize="12" Foreground="{DynamicResource TextSecondary}" Margin="0,0,0,4"/>
+            <ComboBox ItemsSource="{Binding VideoRotationChoices}" SelectedValue="{Binding CurrentSettings.Rotation}"
+                      SelectedValuePath="Value" DisplayMemberPath="Label" Height="34" Margin="0,0,0,6"
+                      AutomationProperties.Name="Xoay video"/>
+            <CheckBox IsChecked="{Binding CurrentSettings.FlipHorizontal}" Content="Lật ngang (đối xứng gương)" FontSize="12" Margin="0,0,0,6"/>
+            <CheckBox IsChecked="{Binding CurrentSettings.BurnInSubtitle}" Content="Chèn cứng phụ đề vào hình" FontSize="12" Margin="0,0,0,8"
+                      ToolTip="Vẽ phụ đề đã gắn (nút Phụ đề +) hoặc track phụ đề đã chọn thẳng vào hình. Không tắt được khi xem."/>
+
+            <TextBlock Text="{Binding CurrentSettings.PlaybackSpeed, StringFormat=Tốc độ phát: {0:0.##}×}" FontSize="12" Foreground="{DynamicResource TextSecondary}"/>
+            <Slider Value="{Binding CurrentSettings.PlaybackSpeed}" Minimum="0.25" Maximum="4" TickFrequency="0.25" IsSnapToTickEnabled="True"
+                    Margin="0,0,0,6" AutomationProperties.Name="Tốc độ phát"/>
+            <TextBlock Text="{Binding CurrentSettings.VolumeGainDb, StringFormat=Âm lượng: {0:+0;-0;0} dB}" FontSize="12" Foreground="{DynamicResource TextSecondary}"/>
+            <Slider Value="{Binding CurrentSettings.VolumeGainDb}" Minimum="-30" Maximum="30" TickFrequency="1" IsSnapToTickEnabled="True"
+                    Margin="0,0,0,8" AutomationProperties.Name="Âm lượng"
+                    ToolTip="Tăng quá nhiều có thể làm rè tiếng"/>
+
+            <Grid Margin="0,0,0,4">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="Auto"/>
+                </Grid.ColumnDefinitions>
+                <ui:Button Command="{Binding ChooseVideoLogoCommand}" Content="Chọn logo…" Height="32" HorizontalAlignment="Stretch"
+                           ToolTip="Logo được thu còn tối đa 1/6 chiều rộng video"/>
+                <ui:Button Grid.Column="1" Command="{Binding ClearVideoLogoCommand}" Content="Bỏ" Height="32" Margin="6,0,0,0"/>
+            </Grid>
+            <TextBlock Text="{Binding CurrentSettings.LogoPath, TargetNullValue=Chưa chọn logo}" FontSize="12"
+                       Foreground="{DynamicResource TextSecondary}" TextTrimming="CharacterEllipsis" Margin="0,0,0,4"
+                       ToolTip="{Binding CurrentSettings.LogoPath}"/>
+            <ComboBox ItemsSource="{Binding WatermarkPositionChoices}" SelectedValue="{Binding CurrentSettings.LogoPosition}"
+                      SelectedValuePath="Value" DisplayMemberPath="Label" Height="34" AutomationProperties.Name="Vị trí logo"/>
+        </StackPanel>
+    </Expander>
+</UserControl>

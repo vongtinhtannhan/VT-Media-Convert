@@ -1,0 +1,13 @@
+bin/
+obj/
+publish/
+dist/
+TestResults/
+**/TestResults/
+.vs/
+*.user
+*.suo
+*.pem
+*.key
+test_spec.png
+tools/ffmpeg.exe

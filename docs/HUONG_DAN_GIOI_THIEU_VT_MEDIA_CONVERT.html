@@ -1,0 +1,331 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Giới thiệu và hướng dẫn sử dụng chi tiết VT Media Convert — chuyển đổi, rip và biên tập media trên Windows.">
+  <title>VT Media Convert — Giới thiệu &amp; Hướng dẫn sử dụng</title>
+  <style>
+    :root{color-scheme:dark;--bg:#080d17;--panel:#101a2a;--panel2:#141f31;--line:#23344c;--text:#e8eef8;--muted:#a4b2c8;--cyan:#00d9ee;--blue:#65bfff;--green:#34d399;--amber:#fbbf24;--pink:#fb7185;--purple:#b79aff;--radius:14px}
+    *{box-sizing:border-box}html{scroll-behavior:smooth;scroll-padding-top:22px}body{margin:0;background:radial-gradient(ellipse at 15% 0%,#102239 0,transparent 36rem),var(--bg);color:var(--text);font:16px/1.72 "Segoe UI",Arial,sans-serif}
+    a{color:#71dbff;text-decoration:none}a:hover{text-decoration:underline;color:#b2f4ff}button{font:inherit}.shell{display:grid;grid-template-columns:290px minmax(0,1fr);max-width:1440px;margin:auto;min-height:100vh}
+    aside{position:sticky;top:0;height:100vh;overflow:auto;padding:24px 18px;border-right:1px solid var(--line);background:#0b1220eF}.brand{font-size:18px;font-weight:800;letter-spacing:.02em;line-height:1.3}.brand span{display:block;color:var(--cyan);font-size:12px;letter-spacing:.14em;text-transform:uppercase;margin-top:7px}.byline{font-size:12px;color:var(--muted);margin:16px 0 20px}.byline a{word-break:break-word}.search{width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:9px;background:#080f1b;color:var(--text);outline:none}.search:focus{border-color:var(--cyan);box-shadow:0 0 0 3px #00d9ee1c}.nav{margin-top:18px;display:grid;gap:4px}.nav a{padding:7px 9px;border-radius:7px;color:#b7c5d9;font-size:13px}.nav a:hover{background:#17243a;text-decoration:none;color:#fff}
+    main{min-width:0;padding:38px clamp(20px,5vw,76px) 64px}.hero{padding:38px clamp(22px,5vw,58px);border:1px solid #146072;border-radius:22px;background:linear-gradient(135deg,#101e31,#09111e 72%);box-shadow:0 18px 60px #0005;position:relative;overflow:hidden}.hero:after{content:"";position:absolute;width:260px;height:260px;right:-90px;top:-135px;border-radius:50%;border:1px solid #00d9ee40;box-shadow:0 0 0 24px #00d9ee09,0 0 0 50px #00d9ee06}.eyebrow{color:var(--cyan);font-weight:700;font-size:12px;text-transform:uppercase;letter-spacing:.15em}.hero h1{font-size:clamp(30px,4vw,48px);line-height:1.12;margin:12px 0}.hero p{max-width:800px;color:#b7c5d9;font-size:17px}.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:22px}.chip{font-size:12px;border:1px solid var(--line);border-radius:7px;padding:3px 9px;background:#0b1524;color:#9eeeff}.author{margin-top:24px;font-size:14px;color:#d3dceb}.author strong{color:white}.author a{font-weight:600}
+    .notice{border-left:3px solid var(--amber);padding:12px 16px;margin:22px 0;background:#fbbf240d;color:#d8deea;border-radius:0 8px 8px 0}.notice.info{border-color:var(--cyan);background:#00d9ee0a}.notice.warn{border-color:var(--pink);background:#fb71850c}section{margin-top:42px}.section-head{display:flex;align-items:baseline;gap:12px;border-bottom:1px solid var(--line);padding-bottom:10px;margin-bottom:18px}h2{font-size:25px;line-height:1.3;margin:0;color:#f3f7ff}h2 .num{color:var(--cyan);font-size:14px;margin-right:3px}h3{font-size:18px;margin:25px 0 9px;color:#dff8ff}p{margin:9px 0 14px;color:#c6d0df}ul,ol{padding-left:24px;color:#c6d0df}li{margin:5px 0}strong{color:#eff5ff}.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}.card{padding:16px;border-radius:var(--radius);border:1px solid var(--line);background:linear-gradient(145deg,var(--panel),#0c1421)}.card h3{margin:0 0 6px;font-size:16px}.card p{font-size:14px;margin:0;color:var(--muted)}.step{counter-increment:step;position:relative;padding:13px 14px 13px 52px;margin:9px 0;background:#101a2a;border:1px solid #203149;border-radius:10px;color:#cbd5e1}.step:before{content:counter(step);position:absolute;left:14px;top:12px;width:26px;height:26px;display:grid;place-items:center;border-radius:50%;background:#0b3442;color:var(--cyan);font-weight:800;font-size:13px}.steps{counter-reset:step}.kbd{display:inline-block;border:1px solid #40516b;border-bottom-width:2px;border-radius:5px;padding:0 6px;background:#111b2b;color:#e5edfa;font-size:12px}code{font-family:Consolas,monospace;color:#9deaff;background:#101d2d;padding:2px 5px;border-radius:4px;word-break:break-word}table{width:100%;border-collapse:collapse;margin:14px 0;background:#0e1725;border:1px solid var(--line);border-radius:10px;overflow:hidden}th,td{text-align:left;vertical-align:top;padding:10px 12px;border-bottom:1px solid #203047}th{color:#dff8ff;background:#142136}td{color:#c5d0df}tr:last-child td{border-bottom:0}.small{font-size:13px;color:var(--muted)}.tag{display:inline-block;color:#b8f7ff;border:1px solid #166071;background:#0c2732;border-radius:5px;padding:0 7px;font-size:12px}.backtop{display:inline-block;margin-top:14px;font-size:13px}.footer{margin-top:54px;padding-top:20px;border-top:1px solid var(--line);color:var(--muted);font-size:13px}.hidden{display:none!important}
+    @media(max-width:850px){.shell{display:block}aside{position:relative;height:auto;border-right:0;border-bottom:1px solid var(--line);padding:17px 20px}.nav{grid-template-columns:repeat(auto-fit,minmax(150px,1fr));max-height:180px;overflow:auto}.byline{margin:9px 0}.search{max-width:420px}main{padding-top:22px}}
+    @media print{body{background:#fff;color:#111;font-size:11pt}.shell{display:block}aside{display:none}main{padding:0}.hero,.card,.step,.notice,table{background:#fff!important;color:#111!important;box-shadow:none;border-color:#aaa}.hero p,p,li,td,.small{color:#222}h1,h2,h3,strong{color:#111}.hero:after{display:none}a{color:#111;text-decoration:underline}section{break-inside:avoid}.card{break-inside:avoid}}
+  </style>
+</head>
+<body>
+<div class="shell">
+  <aside>
+    <div class="brand">VT Media Convert<span>Hi-Res &amp; Lossless Studio</span></div>
+    <div class="byline">Tác giả: Vong Tình Tán Nhân<br>VPP Đặng Ngoan<br><a href="http://vppdangngoan.shop/" target="_blank" rel="noopener noreferrer">vppdangngoan.shop</a></div>
+    <input class="search" id="guideSearch" type="search" placeholder="Tìm trong hướng dẫn…" aria-label="Tìm trong hướng dẫn">
+    <nav class="nav" aria-label="Mục lục">
+      <a href="#gioi-thieu">Giới thiệu</a><a href="#tinh-nang">Tính năng nổi bật</a><a href="#bat-dau">Cài đặt &amp; bắt đầu</a><a href="#giao-dien">Làm quen giao diện</a><a href="#quy-trinh">Quy trình chung</a><a href="#audio">Chuyển đổi Audio</a><a href="#video">Chuyển đổi Video</a><a href="#disc">Rip DVD / Blu-ray</a><a href="#image">Chuyển đổi ảnh</a><a href="#editor">Cắt &amp; ghép Audio</a><a href="#watch">Theo dõi thư mục</a><a href="#tools">Công cụ trên hàng đợi</a><a href="#subtitle">Phụ đề</a><a href="#output">Lưu &amp; đặt tên tệp</a><a href="#queue">Hàng đợi &amp; hiệu năng</a><a href="#presets">Preset</a><a href="#troubleshoot">Khắc phục lỗi</a><a href="#quality">Chất lượng &amp; an toàn</a><a href="#about">Thông tin tác giả</a>
+    </nav>
+  </aside>
+  <main id="top">
+    <header class="hero">
+      <div class="eyebrow">Giới thiệu &amp; hướng dẫn sử dụng · Windows 64-bit · Phiên bản 1.0.20</div>
+      <h1>VT Media Convert</h1>
+      <p>Phòng thu chuyển đổi media trên Windows: audio Hi-Res &amp; Lossless, video, rip DVD/Blu-ray, ảnh, thư mục tự động và cắt ghép âm thanh — trong một giao diện tối gọn gàng, xử lý hàng loạt bằng FFmpeg.</p>
+      <div class="chips"><span class="chip">Audio Hi-Res &amp; Lossless</span><span class="chip">Video H.264 / H.265 / AV1</span><span class="chip">DVD / Blu-ray</span><span class="chip">Ảnh hàng loạt</span><span class="chip">Watch Folder</span><span class="chip">Cắt &amp; ghép Audio</span></div>
+      <div class="author"><strong>Tác giả: Vong Tình Tán Nhân — VPP Đặng Ngoan</strong> · <a href="http://vppdangngoan.shop/" target="_blank" rel="noopener noreferrer">http://vppdangngoan.shop/</a></div>
+    </header>
+
+    <div class="notice info"><strong>Lưu ý:</strong> Tài liệu mô tả VT Media Convert 1.0.20. Một số lựa chọn thay đổi theo tab đang mở, định dạng nguồn, phiên bản FFmpeg, driver và phần cứng của máy. Nếu giao diện thực tế khác tài liệu, hãy ưu tiên những gì đang hiển thị trong phiên bản bạn cài.</div>
+
+    <section id="gioi-thieu"><div class="section-head"><h2><span class="num">01</span> Giới thiệu</h2></div>
+      <p>VT Media Convert gom những việc xử lý media hằng ngày vào một cửa sổ: đổi định dạng audio/video/ảnh, chọn chất lượng đầu ra, rip tựa phim từ DVD/Blu-ray, tự động xử lý tệp mới trong một thư mục, cắt và ghép nhạc, kiểm tra chất lượng tệp. FFmpeg đảm nhiệm mã hóa/giải mã; LibVLC dùng cho xem trước. Bản phát hành self-contained không yêu cầu cài .NET riêng.</p>
+      <div class="cards">
+        <div class="card"><h3>Hàng loạt &amp; song song</h3><p>Kéo thả tệp hoặc cả thư mục, chạy nhiều tác vụ cùng lúc theo số luồng bạn chọn hoặc để app tự tối ưu.</p></div>
+        <div class="card"><h3>An toàn dữ liệu</h3><p>Chuyển đổi không sửa tệp gốc. Tên đầu ra trùng được thêm hậu tố thay vì ghi đè; đầu ra được kiểm tra sau khi xong.</p></div>
+        <div class="card"><h3>Hàng đợi bền vững</h3><p>Danh sách chờ được lưu và khôi phục khi mở lại app; có tạm dừng, tiếp tục, thử lại tệp lỗi.</p></div>
+        <div class="card"><h3>Tăng tốc GPU</h3><p>Tự nhận diện encoder NVIDIA NVENC, AMD AMF, Intel QSV nếu máy và FFmpeg hỗ trợ.</p></div>
+      </div>
+    </section>
+
+    <section id="tinh-nang"><div class="section-head"><h2><span class="num">02</span> Tính năng nổi bật</h2></div>
+      <table>
+        <tr><th>Nhóm</th><th>Chức năng</th></tr>
+        <tr><td><span class="tag">Audio</span></td><td>MP3 (CBR/VBR V0), FLAC (mức nén 0–8), AAC/M4A, Opus, OGG, WAV, ALAC. Nhận nguồn DSD (.dsf/.dff), APE/WV/TTA, ảnh đĩa CD và CUE sheet. Tùy chọn sample rate, bit depth, SoXR 28-bit, TPDF dither, chuẩn hóa EBU R128 (một hoặc hai lượt đo), giữ ảnh bìa và tag.</td></tr>
+        <tr><td><span class="tag">Video</span></td><td>Container MP4/MKV/WebM/MOV; codec H.264, H.265/HEVC, AV1, VP9 hoặc Stream Copy; độ phân giải từ 480p đến 4K; bitrate cố định, tùy chỉnh hoặc CRF; chọn audio đi kèm (AAC/AC3/Opus), chọn track audio và phụ đề.</td></tr>
+        <tr><td><span class="tag">Rip đĩa</span></td><td>Mở ISO/IMG hoặc thư mục VIDEO_TS (DVD) / BDMV (Blu-ray); chọn title, chapter, audio, phụ đề; hai chế độ Remux không mất chất lượng hoặc nén GPU.</td></tr>
+        <tr><td><span class="tag">Ảnh</span></td><td>JPG, PNG, WebP, BMP, TIFF, GIF → JPEG/PNG/WebP/BMP/TIFF; chất lượng, giới hạn cạnh dài, xóa EXIF/GPS, nén lossless.</td></tr>
+        <tr><td><span class="tag">Cắt &amp; ghép</span></td><td>Waveform tương tác, nghe thử đoạn chọn, fade in/out, ghép nhiều bài với khoảng lặng và chuẩn hóa âm lượng.</td></tr>
+        <tr><td><span class="tag">Tự động</span></td><td>Theo dõi thư mục: tự nhận và chuyển đổi tệp mới, có lọc loại trừ và thư mục đầu ra riêng.</td></tr>
+        <tr><td><span class="tag">Phân tích</span></td><td>Phổ tần số &amp; phát hiện Hi-Res ảo, ReplayGain/loudness, thông tin tệp nguồn, sửa tag &amp; bìa hàng loạt, Audio sang MIDI, xem trước video.</td></tr>
+        <tr><td><span class="tag">Vận hành</span></td><td>Tạm dừng/tiếp tục hàng đợi, ước tính thời gian, thử lại tự động, hành động sau khi xong, xuất gói chẩn đoán, kiểm tra cập nhật.</td></tr>
+      </table>
+    </section>
+
+    <section id="bat-dau"><div class="section-head"><h2><span class="num">03</span> Cài đặt &amp; bắt đầu</h2></div>
+      <h3>Bản cài đặt</h3>
+      <div class="steps">
+        <div class="step">Chạy <code>VTMediaConvert-Setup-1.0.20-win-x64.exe</code>, chọn thư mục cài đặt và hoàn tất trình hướng dẫn.</div>
+        <div class="step">Mở VT Media Convert từ Start Menu hoặc shortcut Desktop.</div>
+      </div>
+      <h3>Bản portable</h3>
+      <div class="steps">
+        <div class="step">Giải nén toàn bộ <code>VTMediaConvert-Portable-1.0.20-win-x64.zip</code> vào một thư mục (không chạy trực tiếp trong tệp ZIP).</div>
+        <div class="step">Giữ nguyên cấu trúc thư mục, đặc biệt thư mục <code>tools</code> chứa FFmpeg.</div>
+        <div class="step">Chạy <code>VTMediaConvert.exe</code>.</div>
+      </div>
+      <div class="notice">Ứng dụng chỉ cho chạy một cửa sổ trong mỗi phiên Windows. Nếu có thông báo “đang chạy”, hãy chuyển sang cửa sổ hiện có.</div>
+      <div class="notice warn"><strong>Thiếu FFmpeg?</strong> Nếu app báo chưa phát hiện FFmpeg, hãy đặt <code>ffmpeg.exe</code> vào thư mục <code>tools</code> cạnh ứng dụng hoặc thêm vào <code>PATH</code>. Tải tự động đang tạm tắt cho đến khi có xác thực chữ ký nhà phát hành.</div>
+    </section>
+
+    <section id="giao-dien"><div class="section-head"><h2><span class="num">04</span> Làm quen giao diện</h2></div>
+      <table>
+        <tr><th>Khu vực</th><th>Vai trò</th></tr>
+        <tr><td><strong>Thanh điều hướng bên trái</strong></td><td>Chuyển giữa 6 chế độ: <em>Âm thanh</em>, <em>Video</em>, <em>Rip đĩa</em>, <em>Ảnh</em>, <em>Cắt/Ghép</em>, <em>Theo dõi</em>. Chế độ đang chọn có thanh màu teal bên cạnh.</td></tr>
+        <tr><td><strong>Thanh trên cùng</strong></td><td>Nút ☰ ẩn/hiện cột cấu hình; nút xuất gói chẩn đoán; nút kiểm tra cập nhật; nút <em>Hướng dẫn</em> mở trang này; biểu tượng trạng thái GPU; ô số luồng CPU; <em>Tự tối ưu</em>; <em>Xác minh sâu</em>.</td></tr>
+        <tr><td><strong>Cột cấu hình</strong></td><td>Preset, thông số chất lượng, thư mục lưu, mẫu đặt tên — nội dung đổi theo chế độ đang mở.</td></tr>
+        <tr><td><strong>Vùng hàng đợi</strong></td><td>Các nút thao tác (Thêm tệp, Thêm thư mục, Xóa chọn, Làm trống, Sửa tag…), tiêu đề cột, danh sách tệp và vùng thả tệp khi danh sách trống.</td></tr>
+        <tr><td><strong>Thanh dưới</strong></td><td>Tiến trình tổng, cấu hình đầu ra đang chọn, <em>Sau khi xong</em> và nút <strong>Bắt đầu chuyển đổi</strong>.</td></tr>
+      </table>
+      <p class="small">Mẹo: nhấn ☰ để thu cột cấu hình, dành thêm chỗ cho danh sách khi làm việc với nhiều tệp.</p>
+    </section>
+
+    <section id="quy-trinh"><div class="section-head"><h2><span class="num">05</span> Quy trình chuyển đổi cơ bản</h2></div>
+      <div class="steps">
+        <div class="step">Chọn chế độ ở thanh bên trái (ví dụ <em>Âm thanh</em>).</div>
+        <div class="step">Thêm tệp: kéo thả vào cửa sổ, hoặc bấm <strong>Thêm Tệp</strong> / <strong>Thêm Thư Mục</strong>.</div>
+        <div class="step">Chọn preset hoặc chỉnh thông số ở cột cấu hình.</div>
+        <div class="step">Kiểm tra <strong>thư mục đích</strong> (mặc định <code>VT_Converted</code> trong thư mục Music, hoặc bật <em>Lưu ngay tại thư mục nguồn</em>).</div>
+        <div class="step">Chọn việc cần làm ở mục <em>Sau khi xong</em> nếu muốn, rồi bấm <strong>BẮT ĐẦU CHUYỂN ĐỔI</strong>.</div>
+        <div class="step">Theo dõi bảng tiến trình (tốc độ xử lý, thời gian còn lại ước tính). Có thể thu nhỏ bảng để chạy nền, tạm dừng hoặc hủy.</div>
+      </div>
+    </section>
+
+    <section id="audio"><div class="section-head"><h2><span class="num">06</span> Chuyển đổi Audio</h2></div>
+      <p>Chọn <strong>Âm thanh</strong>. Vùng thả tệp hỗ trợ MP3, AAC, Opus, OGG, FLAC Hi-Res, ALAC, APE/WV/TTA, DSD (.dsf, .dff), ảnh đĩa audio CD (.cue, .iso, .nrg) và CUE sheet.</p>
+      <h3>Thông số ở cột cấu hình</h3>
+      <table>
+        <tr><th>Mục</th><th>Ý nghĩa</th></tr>
+        <tr><td>Định dạng âm thanh</td><td>MP3, FLAC, AAC, Opus, OGG, WAV, ALAC…</td></tr>
+        <tr><td>Bitrate (CBR/VBR)</td><td>Áp dụng cho định dạng nén mất dữ liệu. MP3 có thêm <em>VBR V0</em> (~245 kbps) cho chất lượng cao, tối ưu dung lượng.</td></tr>
+        <tr><td>Mức nén FLAC (0–8)</td><td>Chỉ ảnh hưởng dung lượng và tốc độ mã hóa, không đổi chất lượng âm thanh.</td></tr>
+        <tr><td>Sample rate / Bit depth</td><td>Giữ nguyên hoặc đổi (ví dụ 44.1 kHz / 16-bit chuẩn CD). Hạ thông số làm thay đổi tín hiệu.</td></tr>
+        <tr><td>SoX Resampler (28-bit HQ)</td><td>Bộ lấy mẫu lại chất lượng cao, bảo toàn phổ tốt.</td></tr>
+        <tr><td>TPDF Dither</td><td>Khử méo lượng tử khi hạ bit depth (ví dụ 24 → 16-bit).</td></tr>
+        <tr><td>Chuẩn hóa EBU R128 (-14 LUFS)</td><td>Cân bằng âm lượng kiểu YouTube/Spotify. Trong bảng chuyên sâu có thêm tùy chọn <em>Đo 2-pass</em>: đo trước rồi mã hóa lượt hai, chính xác hơn nhưng chậm hơn.</td></tr>
+        <tr><td>Giữ ảnh bìa / siêu dữ liệu</td><td>Bảo toàn cover art và tag của bài gốc.</td></tr>
+      </table>
+      <p>Nút <strong>Mở bảng chuyên sâu…</strong> mở cửa sổ cấu hình đầy đủ (định dạng đích, PCM không nén, bộ lọc audiophile) với nút <em>Lưu Preset</em>, <em>Khôi phục Mặc định</em> và <em>Xong &amp; Áp dụng</em>.</p>
+      <div class="notice info"><strong>Gợi ý:</strong> MP3/AAC/Opus khi ưu tiên dung lượng và độ tương thích; FLAC/ALAC/WAV khi cần lossless. Với nguồn lossless, giữ nguyên sample rate và bit depth nếu không có lý do đổi.</div>
+    </section>
+
+    <section id="video"><div class="section-head"><h2><span class="num">07</span> Chuyển đổi Video</h2></div>
+      <div class="steps">
+        <div class="step">Chọn <strong>Video</strong>, thêm tệp hoặc thư mục video.</div>
+        <div class="step">Chọn <em>Định dạng bao chứa</em> (MP4, MKV, WebM, MOV) và <em>Bộ mã hóa video</em> (H.264, H.265, AV1, VP9, hoặc Copy).</div>
+        <div class="step">Chọn <em>Độ phân giải xuất</em> (giữ nguyên hoặc 4K/2K/1080p/720p/480p).</div>
+        <div class="step">Chọn chất lượng: bitrate cố định, bitrate tùy chỉnh (ví dụ <code>8000k</code>, <code>12M</code>) hoặc <strong>CRF</strong> (giá trị thấp hơn = nét hơn, chuẩn 18–23).</div>
+        <div class="step">Chọn <em>Audio kèm theo</em> (AAC/AC3/Opus), bitrate audio và <em>Track audio</em> (mặc định tự chọn track đầu).</div>
+        <div class="step">Chọn phụ đề: <em>Không nhúng</em>, <em>Track đã chọn</em> hoặc <em>Tất cả track</em> (MKV giữ PGS/VobSub).</div>
+        <div class="step">Bật <em>Tăng tốc phần cứng GPU</em> nếu muốn; bấm Bắt đầu.</div>
+      </div>
+      <h3>Tính năng đặc biệt</h3>
+      <ul>
+        <li><strong>Tách riêng âm thanh (Audio Extraction):</strong> bóc luồng audio của video sang tệp audio.</li>
+        <li><strong>Stream Copy:</strong> copy trực tiếp luồng khi cùng codec — xuất trong vài giây, không nén lại.</li>
+        <li><strong>Xem trước video</strong> ngay trong app và <strong>phụ đề</strong> (xem mục <a href="#subtitle">Phụ đề</a>).</li>
+        <li><strong>Preset sẵn:</strong> H.264 phổ thông, H.265 siêu nén (GPU), 1080p/720p/480p, AV1 chất lượng cao, trích xuất audio lossless, video sang FLAC/MP3.</li>
+      </ul>
+      <div class="notice">GPU nhanh hơn nhưng chất lượng/dung lượng có thể khác encoder phần mềm ở cùng bitrate. Nếu gặp lỗi encoder, tắt GPU để dùng bộ mã hóa phần mềm.</div>
+    </section>
+
+    <section id="video-tools"><div class="section-head"><h2>Video: cắt, ghép, GIF và chỉnh khi chuyển đổi</h2></div>
+      <h3>Cửa sổ “Cắt / ghép / GIF”</h3>
+      <p>Ở thẻ <strong>Video</strong>, bấm <strong>Cắt / ghép / GIF</strong>. Nếu đang chọn một video trong hàng đợi, video đó được mở sẵn.</p>
+      <ul>
+        <li><strong>Cắt:</strong> xem video, kéo hai thanh điểm đầu và điểm cuối, hoặc bấm <kbd>I</kbd> / <kbd>O</kbd> tại vị trí đang xem (<kbd>Space</kbd> để phát/dừng).</li>
+        <li><strong>Cắt chính xác</strong> mã hóa lại nên đúng từng khung hình. <strong>Cắt nhanh</strong> không mã hóa lại, giữ nguyên chất lượng, nhưng điểm cắt có thể lệch vài giây.</li>
+        <li><strong>Xuất GIF:</strong> dùng đoạn đang chọn (tối đa 60 giây), mặc định rộng 480 px, 12 khung/giây.</li>
+        <li><strong>Ghép video:</strong> thêm ít nhất hai video, kéo thả để đổi thứ tự. Video cùng thông số được ghép nguyên bản; nếu khác nhau sẽ mã hóa lại theo khung hình của video đầu tiên.</li>
+      </ul>
+      <p class="small">Tệp mới được lưu theo thiết lập thư mục xuất hiện tại và không bao giờ ghi đè tệp có sẵn.</p>
+      <h3>Chỉnh khi chuyển đổi</h3>
+      <p>Trong cấu hình video, mở mục <strong>Xoay, phụ đề, tốc độ, âm lượng, logo</strong>.</p>
+      <ul>
+        <li><strong>Xoay / lật</strong> hình.</li>
+        <li><strong>Chèn cứng phụ đề:</strong> vẽ phụ đề đã gắn (nút <em>Phụ đề +</em>) hoặc track đã chọn thẳng vào hình.</li>
+        <li><strong>Tốc độ</strong> 0,25× đến 4×. Phụ đề rời và chương không đi theo được nên bị bỏ; nếu cần phụ đề, hãy chèn cứng.</li>
+        <li><strong>Âm lượng</strong> −30 đến +30 dB. Tăng quá nhiều có thể làm rè tiếng.</li>
+        <li><strong>Logo:</strong> chọn ảnh và vị trí; logo được thu còn tối đa 1/6 chiều rộng video.</li>
+      </ul>
+      <div class="notice">Các chỉnh sửa này cần mã hóa lại nên không dùng được với Stream Copy. Khi đổi tốc độ, âm lượng, chèn phụ đề hoặc logo, video gốc luôn được giữ lại dù bạn bật “xóa tệp gốc”.</div>
+    </section>
+
+    <section id="disc"><div class="section-head"><h2><span class="num">08</span> Rip DVD / Blu-ray</h2></div>
+      <div class="steps">
+        <div class="step">Chọn <strong>Rip đĩa</strong>. Nạp nguồn: <em>Tệp ISO/IMG</em> (Windows tự gắn ổ ảo), <em>Thư mục DVD (VIDEO_TS)</em> hoặc <em>Thư mục Blu-ray (BDMV)</em>.</div>
+        <div class="step">Chờ quét; danh sách title/playlist hiện ra, tựa phim chính được đánh dấu <strong>PHIM CHÍNH</strong>.</div>
+        <div class="step">Chọn một, nhiều hoặc toàn bộ track; mở rộng để xem chapter. Chọn <em>Luồng âm thanh</em> và <em>Phụ đề</em>.</div>
+        <div class="step">Chọn <em>Chế độ trích xuất</em>: <strong>Remux Lossless</strong> (không mất chất lượng) hoặc <strong>Nén GPU</strong> (NVENC/AMF/QSV), cùng định dạng video, bitrate, audio kèm theo.</div>
+        <div class="step">Bấm <em>Thêm Title vào hàng đợi</em> hoặc <em>Bắt đầu Rip ngay</em>. Dùng <em>Tháo nguồn đĩa</em> khi xong.</div>
+      </div>
+      <div class="notice warn">Khả năng đọc phụ thuộc cấu trúc đĩa và FFmpeg. Chỉ xử lý nội dung bạn có quyền sử dụng; app không cam kết giải mã đĩa có bảo vệ bản quyền.</div>
+    </section>
+
+    <section id="image"><div class="section-head"><h2><span class="num">09</span> Chuyển đổi ảnh</h2></div>
+      <div class="steps">
+        <div class="step">Chọn <strong>Ảnh</strong>, thêm ảnh hoặc thư mục (JPG, PNG, WebP, BMP, TIFF, GIF).</div>
+        <div class="step">Chọn <em>Định dạng hình ảnh</em> đích: JPEG, PNG, WebP, BMP hoặc TIFF.</div>
+        <div class="step">Chọn <em>Chất lượng / Độ nén</em> (Small, Balanced, High, Maximum) và <em>Kích thước tối đa</em> (giữ gốc, hoặc cạnh dài 2160/1440/1080/720 px, giữ tỷ lệ).</div>
+        <div class="step">Tùy chọn: <em>Xóa siêu dữ liệu EXIF / GPS</em> (bảo vệ riêng tư, giảm dung lượng), <em>Nén bảo toàn 100%</em> (lossless WebP/PNG).</div>
+        <div class="step">Bấm <strong>Bắt đầu chuyển ảnh</strong>; dùng <em>Mở tệp xuất ra</em> để xem kết quả.</div>
+      </div>
+      <p class="small">Ảnh gốc luôn được giữ nguyên. GIF động chỉ lấy khung đầu tiên. Một ảnh lỗi không làm dừng cả lô.</p>
+    </section>
+
+    <section id="image-more"><div class="section-head"><h2>Ảnh: AVIF, HEIC, chỉnh sửa hàng loạt và PDF</h2></div>
+      <ul>
+        <li><strong>AVIF:</strong> đọc và xuất được. Ảnh xuất AVIF không giữ vùng trong suốt.</li>
+        <li><strong>HEIC/HEIF (ảnh iPhone):</strong> cần “HEIF Image Extensions” và “HEVC Video Extensions” của Microsoft Store. Ảnh gốc HEIC không bao giờ bị tự động xóa.</li>
+        <li><strong>Xoay, lật, cắt theo tỉ lệ, watermark:</strong> áp dụng cho cả loạt ảnh; cắt lấy phần giữa; watermark được thu còn tối đa 1/4 chiều rộng ảnh. Khi cắt hoặc đóng watermark, ảnh gốc luôn được giữ lại.</li>
+        <li><strong>Gộp thành PDF:</strong> mỗi ảnh một trang theo thứ tự trong danh sách, chọn trang vừa ảnh hoặc A4. Không áp dụng các chỉnh sửa ở trên.</li>
+      </ul>
+    </section>
+
+    <section id="editor"><div class="section-head"><h2><span class="num">10</span> Cắt &amp; ghép Audio (Studio)</h2></div>
+      <p>Chọn <strong>Cắt/Ghép</strong>, sau đó chọn <em>Chế độ làm việc</em>: <strong>✂ Cắt &amp; Tỉa</strong> hoặc <strong>🔀 Ghép Nối</strong>. Chọn <em>Định dạng xuất</em> và <em>Bitrate</em>.</p>
+      <h3>Cắt &amp; Tỉa</h3>
+      <div class="steps">
+        <div class="step">Chọn hoặc thả một tệp (FLAC, WAV, MP3, M4A, AAC, OPUS); chờ dựng dạng sóng.</div>
+        <div class="step">Đặt vùng cắt ngay trên dạng sóng: <strong>nhấp</strong> để tua, <strong>kéo vào vùng trống</strong> để tạo vùng chọn, <strong>kéo tay xanh [IN] / đỏ [OUT]</strong> để chỉnh điểm đầu/cuối. Hoặc gõ thời gian vào ô IN/OUT (ví dụ <em>01:23.500</em> hay <em>83.5</em>) rồi nhấn Enter; nút ±0.1s / ±1s để tinh chỉnh.</div>
+        <div class="step">Bấm <em>Nghe Đoạn Chọn</em> (bật <em>Lặp</em> nếu muốn) hoặc <em>▶ 3s đầu / 3s cuối</em> để kiểm tra chỗ cắt; đặt <em>Fade In / Fade Out</em> nếu cần; <em>Đặt Lại Mốc</em> để làm lại.</div>
+        <div class="step">Bấm <strong>Cắt &amp; Xuất Audio</strong>.</div>
+      </div>
+      <p><strong>Phím tắt:</strong> <kbd>Space</kbd> phát/tạm dừng · <kbd>I</kbd>/<kbd>O</kbd> đặt điểm đầu/cuối tại vị trí phát · <kbd>←</kbd><kbd>→</kbd> tua 1 giây (<kbd>Shift</kbd> 0,1 giây, <kbd>Ctrl</kbd> 5 giây) · <kbd>Home</kbd> về điểm đầu. Không áp dụng khi đang gõ trong ô nhập.</p>
+      <h3>Ghép nối</h3>
+      <div class="steps">
+        <div class="step">Thêm tệp hoặc cả thư mục (<em>Thêm Tệp Nhạc</em>).</div>
+        <div class="step">Kéo thả để sắp xếp, hoặc dùng nút lên/xuống; xóa bản không cần.</div>
+        <div class="step">Đặt <em>khoảng lặng giữa các bài</em> (giây); bật <em>Chuẩn hóa âm lượng EBU R128</em> (-16 LUFS) để các bài đều nhau.</div>
+        <div class="step">Bấm <strong>Ghép &amp; Xuất Audio</strong> để tạo một tệp liền mạch.</div>
+      </div>
+      <p class="small">Tệp nguồn không bị chỉnh sửa. Kết quả được kiểm tra (tệp tồn tại, có luồng audio, có thời lượng) trước khi báo thành công.</p>
+    </section>
+
+    <section id="watch"><div class="section-head"><h2><span class="num">11</span> Theo dõi thư mục (Watch Folder)</h2></div>
+      <p>Tự động phát hiện và chuyển đổi mọi tệp mới xuất hiện trong thư mục được giám sát.</p>
+      <ul>
+        <li><strong>Thư mục theo dõi:</strong> chọn thư mục cần giám sát.</li>
+        <li><strong>Quét cả thư mục con:</strong> bật nếu cần.</li>
+        <li><strong>Loại trừ:</strong> các mẫu phân cách bằng dấu chấm phẩy, ví dụ <code>*.tmp;*.part;Temp\*</code>.</li>
+        <li><strong>Preset áp dụng</strong> và <strong>thư mục đầu ra riêng</strong> (để trống = dùng thư mục đầu ra chung).</li>
+      </ul>
+      <div class="notice">Không đặt thư mục đầu ra bên trong thư mục đang theo dõi nếu đầu ra cũng là loại tệp được theo dõi — tránh xử lý lặp. Watcher chờ tệp ghi xong mới nhập.</div>
+    </section>
+
+    <section id="tools"><div class="section-head"><h2><span class="num">12</span> Công cụ trên hàng đợi</h2></div>
+      <p>Bấm chuột phải vào một tệp trong danh sách, hoặc dùng các nút phía trên danh sách:</p>
+      <table>
+        <tr><th>Công cụ</th><th>Mô tả</th></tr>
+        <tr><td>Xem thông tin tệp nguồn</td><td>Đường dẫn, dung lượng, thời lượng, codec, sample rate, bit depth/kênh, thông tin video.</td></tr>
+        <tr><td>Phát thử (Mini Player)</td><td>Nghe ngay trong app, có nút chuyển tức thời giữa <em>tệp gốc</em> và <em>tệp đã chuyển đổi</em> để so sánh chất lượng.</td></tr>
+        <tr><td>Cắt Waveform</td><td>Mở bộ cắt dạng sóng tương tác cho tệp đang chọn.</td></tr>
+        <tr><td>Preset riêng cho tệp</td><td>Chọn preset khác cho các tệp đang đánh dấu (hoặc tệp vừa bấm chuột phải nếu nó chưa được đánh dấu); dòng đó hiện chữ <em>Preset riêng</em>. Chọn <em>Dùng preset chung</em> để bỏ.</td></tr>
+        <tr><td>Đo ReplayGain &amp; ghi thẻ</td><td>Đo độ to (EBU R128) của các tệp đang đánh dấu và <strong>ghi thẻ ReplayGain vào tệp gốc</strong> sau khi bạn xác nhận; âm thanh không bị mã hóa lại. Từ hai bài cùng thẻ Album trở lên được ghi thêm gain theo album. Có thanh tiến độ và nút <em>Dừng đo</em>.</td></tr>
+        <tr><td>Kiểm tra Hi-Res (Fake Hi-Res Detector)</td><td>Vẽ phổ tần số bằng FFmpeg để phát hiện tệp “Hi-Res ảo” (nâng cấp từ nguồn chất lượng thấp); tệp nghi ngờ gắn nhãn <strong>HI-RES ẢO</strong>. Có thể xem ảnh kích thước gốc hoặc sao chép vào clipboard.</td></tr>
+        <tr><td>Sửa Tag &amp; Bìa</td><td>Chỉnh hàng loạt Nghệ sĩ, Album, Năm, Thể loại và ảnh bìa; bấm <em>Áp dụng cho tất cả</em>.</td></tr>
+        <tr><td>Audio sang MIDI</td><td>Nhận diện giai điệu đơn âm từ audio (hoặc luồng audio trong video) và xuất Standard MIDI (.mid). Là suy luận từ tín hiệu, không thay thế bản MIDI gốc nhiều nhạc cụ.</td></tr>
+        <tr><td>Đẩy lên / xuống</td><td>Đổi thứ tự xử lý trong hàng đợi.</td></tr>
+        <tr><td>Mở thư mục chứa tệp / Xóa khỏi danh sách</td><td>Tiện ích quản lý nhanh.</td></tr>
+      </table>
+    </section>
+
+    <section id="subtitle"><div class="section-head"><h2><span class="num">13</span> Phụ đề</h2></div>
+      <p>Ở chế độ Video có ba nút xử lý phụ đề:</p>
+      <ul>
+        <li><strong>Phụ đề +</strong> — gắn tệp SRT/ASS hoặc phụ đề ảnh PGS/VobSub (.sup/.idx). Phụ đề ảnh cần xuất ra MKV.</li>
+        <li><strong>Trích SUB</strong> — trích SRT/ASS hoặc PGS (.sup). Để giữ VobSub, nhúng track vào MKV.</li>
+        <li><strong>SRT ↔ ASS</strong> — chuyển đổi tệp phụ đề giữa SRT và ASS/SSA.</li>
+      </ul>
+    </section>
+
+    <section id="output"><div class="section-head"><h2><span class="num">14</span> Lưu &amp; đặt tên tệp đầu ra</h2></div>
+      <ul>
+        <li><strong>Lưu ngay tại thư mục nguồn:</strong> xuất cạnh tệp gốc.</li>
+        <li><strong>Thư mục đích:</strong> chọn bằng nút thư mục hoặc mở nhanh trong Explorer.</li>
+        <li><strong>Giữ nguyên cấu trúc cây thư mục con:</strong> tạo lại thư mục con tương ứng nguồn.</li>
+        <li><strong>Mẫu tên tệp đầu ra:</strong> kết hợp các token <code>{OriginalName}</code> <code>{Artist}</code> <code>{Album}</code> <code>{Track}</code> <code>{Title}</code> <code>{Year}</code> <code>{Date}</code> <code>{Resolution}</code> <code>{Chapter}</code> <code>{MediaType}</code> <code>{Codec}</code> <code>{BitDepth}</code> <code>{SampleRate}</code>. Dùng dấu <code>/</code> để chia thư mục, ví dụ <code>{Artist}/{Album}/{Track} - {Title}</code>.</li>
+      </ul>
+    </section>
+
+    <section id="queue"><div class="section-head"><h2><span class="num">15</span> Hàng đợi, hiệu năng &amp; hành động sau khi xong</h2></div>
+      <table>
+        <tr><th>Mục</th><th>Cách dùng</th></tr>
+        <tr><td>Tạm dừng / Tiếp tục hàng đợi</td><td>Tạm dừng các tiến trình FFmpeg đang chạy và giữ hàng chờ; bấm tiếp tục để chạy tiếp.</td></tr>
+        <tr><td>Hủy</td><td>Dừng các tác vụ; tệp dở dang được dọn dẹp.</td></tr>
+        <tr><td>Thử lại tệp lỗi</td><td>Chạy lại các tệp thất bại; một số lỗi tạm thời được thử lại tự động.</td></tr>
+        <tr><td>CPU / Tự tối ưu</td><td>Chọn số luồng thủ công hoặc để app đề xuất theo CPU, RAM và GPU.</td></tr>
+        <tr><td>Xác minh sâu</td><td>Bật: giải mã toàn bộ tệp sau chuyển đổi để kiểm tra kỹ. Tắt (mặc định): chỉ giải mã mẫu 10 giây để nhanh hơn.</td></tr>
+        <tr><td>Dung lượng ước tính</td><td>Mỗi dòng hiện <em>dung lượng nguồn → dung lượng đầu ra ước tính</em>, kèm tổng ở đầu danh sách. Video theo mức chất lượng (CRF) và Stream Copy không ước tính được (hiện “—”).</td></tr>
+        <tr><td>Tiến độ trên taskbar</td><td>Biểu tượng app trên taskbar hiện tiến độ; màu vàng khi tạm dừng, màu đỏ nếu có tệp lỗi.</td></tr>
+        <tr><td>Chống ngủ máy</td><td>Máy không tự ngủ khi app đang xử lý; tạm dừng hàng đợi thì máy được ngủ bình thường.</td></tr>
+        <tr><td>Khôi phục hàng đợi</td><td>Khi mở lại app, danh sách chưa xong được phục hồi — kiểm tra nguồn/đích rồi bấm Bắt đầu.</td></tr>
+        <tr><td>Sau khi xong</td><td>Không làm gì · Mở thư mục xuất · Phát chuông · Tắt máy (xác nhận, đếm 60 giây) · Chạy lệnh tùy chỉnh (chọn chương trình, tham số hỗ trợ <code>{OutputDirectory}</code>, <code>{CompletedCount}</code>; luôn hỏi xác nhận).</td></tr>
+      </table>
+      <h3>Phím tắt (tab Âm thanh và Video)</h3>
+      <table>
+        <tr><th>Phím</th><th>Tác dụng</th></tr>
+        <tr><td><code>Ctrl+O</code></td><td>Thêm tệp</td></tr>
+        <tr><td><code>Ctrl+Shift+O</code></td><td>Thêm thư mục</td></tr>
+        <tr><td><code>Ctrl+A</code></td><td>Chọn tất cả</td></tr>
+        <tr><td><code>Delete</code></td><td>Xóa các tệp đang đánh dấu khỏi danh sách (không xóa tệp trên đĩa)</td></tr>
+        <tr><td><code>Ctrl+Enter</code></td><td>Bắt đầu chuyển đổi</td></tr>
+        <tr><td><code>Ctrl+↑</code> / <code>Ctrl+↓</code></td><td>Đổi thứ tự tệp đang chọn</td></tr>
+      </table>
+      <p class="small">Máy ít RAM hoặc xử lý video 4K: nên giảm số luồng để tránh thiếu tài nguyên.</p>
+    </section>
+
+    <section id="presets"><div class="section-head"><h2><span class="num">16</span> Preset</h2></div>
+      <ul>
+        <li><strong>Preset chuẩn:</strong> chọn nhanh cấu hình thông dụng (MP3 320k, FLAC chuẩn CD, FLAC Hi-Res, Opus 192k, AAC 256k, ALAC, WAV; MP4 H.264/H.265, 1080p/720p/480p, AV1 MKV, trích xuất audio…).</li>
+        <li><strong>Preset riêng:</strong> trong bảng chuyên sâu, đặt tên rồi <em>Lưu Preset</em> để dùng lại.</li>
+        <li><strong>Nhập / Xuất preset:</strong> trao đổi preset dưới dạng tệp JSON giữa các máy.</li>
+      </ul>
+    </section>
+
+    <section id="troubleshoot"><div class="section-head"><h2><span class="num">17</span> Khắc phục lỗi thường gặp</h2></div>
+      <table>
+        <tr><th>Hiện tượng</th><th>Cách xử lý</th></tr>
+        <tr><td>Thiếu FFmpeg</td><td>Đặt <code>tools\ffmpeg.exe</code> cạnh app hoặc thêm vào PATH rồi mở lại app.</td></tr>
+        <tr><td>Không thấy tệp đầu ra</td><td>Xem thư mục đích, tùy chọn lưu cạnh nguồn và trạng thái từng tệp (có thông báo lỗi).</td></tr>
+        <tr><td>GPU lỗi / không dùng được</td><td>Tắt tăng tốc GPU, cập nhật driver đồ họa, thử lại bằng encoder phần mềm.</td></tr>
+        <tr><td>Tệp không được nhận diện</td><td>Kiểm tra định dạng được hỗ trợ, tệp đã chép xong, và quyền đọc.</td></tr>
+        <tr><td>Rip không thấy title</td><td>Kiểm tra ISO/IMG hoặc cấu trúc <code>VIDEO_TS</code> / <code>BDMV</code> rồi quét lại.</td></tr>
+        <tr><td>Không ghi được đầu ra</td><td>Chọn thư mục có quyền ghi, đủ dung lượng trống.</td></tr>
+        <tr><td>Cần báo lỗi</td><td>Dùng nút <em>xuất gói chẩn đoán</em> ở thanh trên cùng và gửi kèm mô tả. Log nằm ở <code>%LOCALAPPDATA%\VTMediaConvert</code>.</td></tr>
+      </table>
+    </section>
+
+    <section id="quality"><div class="section-head"><h2><span class="num">18</span> Chất lượng &amp; lưu ý an toàn</h2></div>
+      <ul>
+        <li>Mã hóa lossy nhiều lần làm giảm chất lượng — ưu tiên giữ bản lossless gốc.</li>
+        <li>Bitrate cao không khôi phục được chi tiết đã mất ở nguồn chất lượng thấp.</li>
+        <li>CRF là mức chất lượng tương đối, không cam kết dung lượng cố định.</li>
+        <li>Thử vài tệp trước khi chạy lô lớn hoặc xóa nguồn.</li>
+        <li>Chỉ chuyển đổi, sao chép hoặc rip nội dung bạn có quyền sử dụng và tuân thủ pháp luật nơi cư trú.</li>
+      </ul>
+    </section>
+
+    <section id="about"><div class="section-head"><h2><span class="num">19</span> Thông tin tác giả</h2></div>
+      <p><strong>Tác giả: Vong Tình Tán Nhân</strong><br>Đơn vị: <strong>VPP Đặng Ngoan</strong></p>
+      <p>Website: <a href="http://vppdangngoan.shop/" target="_blank" rel="noopener noreferrer">http://vppdangngoan.shop/</a></p>
+      <p class="small">VT Media Convert dùng FFmpeg, LibVLC, TagLib# và WPF-UI; chi tiết giấy phép xem tệp <code>THIRD_PARTY_NOTICES.md</code> kèm theo ứng dụng.</p>
+    </section>
+
+    <footer class="footer">© VPP Đặng Ngoan · <a href="http://vppdangngoan.shop/" target="_blank" rel="noopener noreferrer">vppdangngoan.shop</a> · VT Media Convert 1.0.20<br><a class="backtop" href="#top">↑ Về đầu trang</a></footer>
+  </main>
+</div>
+<script>
+  (()=>{const input=document.getElementById('guideSearch');const sections=[...document.querySelectorAll('main section')];input.addEventListener('input',()=>{const query=input.value.trim().toLocaleLowerCase('vi');for(const section of sections)section.classList.toggle('hidden',query!==''&&!section.innerText.toLocaleLowerCase('vi').includes(query));});})();
+</script>
+</body>
+</html>
