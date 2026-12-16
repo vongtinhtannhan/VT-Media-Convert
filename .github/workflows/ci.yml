@@ -10,13 +10,25 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       # ffmpeg.exe is not stored in the repo (222 MB, GPL build): fetch it for the build and the tests.
+      # Same "full" build that releases ship: the "essentials" build (Chocolatey's ffmpeg) has no soxr or SVT-AV1.
       - name: Get FFmpeg
         shell: pwsh
+        env:
+          FFMPEG_VERSION: 9.0.1
+          FFMPEG_SHA256: 4b9c814cb07a1f90d05b768ef4eb2abbf89af94bbb924df5b7dbd6e64e1e2b96
         run: |
-          choco install ffmpeg -y --no-progress
-          New-Item -ItemType Directory -Force tools | Out-Null
-          Copy-Item (Get-Command ffmpeg).Source tools\ffmpeg.exe
-          Copy-Item (Join-Path (Split-Path (Get-Command ffmpeg).Source) 'ffprobe.exe') tools\ffprobe.exe -ErrorAction SilentlyContinue
+          $archive = "$env:RUNNER_TEMP\ffmpeg.7z"
+          $url = "https://github.com/GyanD/codexffmpeg/releases/download/$env:FFMPEG_VERSION/ffmpeg-$env:FFMPEG_VERSION-full_build.7z"
+          Invoke-WebRequest $url -OutFile $archive -MaximumRetryCount 3 -RetryIntervalSec 5
+          if ((Get-FileHash $archive -Algorithm SHA256).Hash -ne $env:FFMPEG_SHA256) { throw "The FFmpeg download does not match its expected SHA-256." }
+          7z e $archive -otools ffmpeg.exe ffprobe.exe -r -y
+          if ($LASTEXITCODE -ne 0) { throw "Extracting FFmpeg failed." }
+          foreach ($name in 'ffmpeg.exe', 'ffprobe.exe') {
+            & ".\tools\$name" -hide_banner -version
+            if ($LASTEXITCODE -ne 0) { throw "tools\$name does not run (exit code $LASTEXITCODE)." }
+          }
+          # The build only copies ffmpeg.exe next to the app: the tests find ffprobe on PATH.
+          "$PWD\tools" | Out-File $env:GITHUB_PATH -Append
       - uses: actions/setup-dotnet@v4
         with:
           dotnet-version: 10.0.x
