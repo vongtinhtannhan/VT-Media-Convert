@@ -49,6 +49,9 @@
     <Content Include="tools\ffmpeg.exe" Condition="Exists('tools\ffmpeg.exe')"
              CopyToOutputDirectory="PreserveNewest"
              CopyToPublishDirectory="PreserveNewest" />
+    <Content Include="tools\ffprobe.exe" Condition="Exists('tools\ffprobe.exe')"
+             CopyToOutputDirectory="PreserveNewest"
+             CopyToPublishDirectory="PreserveNewest" />
     <Content Include="docs\THIRD_PARTY_NOTICES.md"
              Link="THIRD_PARTY_NOTICES.md"
              CopyToOutputDirectory="PreserveNewest"

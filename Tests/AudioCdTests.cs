@@ -437,7 +437,7 @@ public sealed class AudioCdTests
         };
         var args = FfmpegAudioConverterService.BuildFfmpegArguments(new AudioFileItem { FilePath = "hdr.mkv" }, preset, "out.mp4", null, toneMapHdr: true);
         string filters = args[args.IndexOf("-vf") + 1];
-        Assert.AreEqual("scale=-2:1080," + FfmpegAudioConverterService.HdrToSdrFilter, filters);
+        Assert.AreEqual("scale=w='if(gte(iw,ih),-2,trunc(min(1080,min(iw,ih))/2)*2)':h='if(gte(iw,ih),trunc(min(1080,min(iw,ih))/2)*2,-2)'," + FfmpegAudioConverterService.HdrToSdrFilter, filters);
         Assert.AreEqual("bt709", args[args.IndexOf("-color_trc") + 1]);
 
         var sdr = FfmpegAudioConverterService.BuildFfmpegArguments(new AudioFileItem { FilePath = "sdr.mkv" }, preset, "out.mp4", null);

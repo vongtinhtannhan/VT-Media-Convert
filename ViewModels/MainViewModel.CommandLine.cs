@@ -19,18 +19,17 @@ public partial class MainViewModel
         if (paths.Count == 0)
         {
             if (startConversion && AudioFiles.Count > 0)
-                await RunConversionBatchAsync(AudioFiles.ToArray(), CurrentSettings ?? SelectedPreset, persistSettings: true);
+                await RunConversionBatchAsync(AudioFiles.ToArray(), CurrentSettings ?? SelectedPreset, persistSettings: true, unattended: true);
             return;
         }
 
         var request = new ImportRequest(startConversion);
-        await ImportPathsAsync(paths, routeByType: true, default, request);
-        if (!startConversion) return;
+        if (!await ImportPathsAsync(paths, routeByType: true, default, request) || !startConversion) return;
 
         var media = AudioFiles.Where(request.Includes).ToArray();
         var images = ImageFiles.Where(image => request.Images.Contains(image.FilePath)).ToArray();
         if (media.Length > 0)
-            await RunConversionBatchAsync(media, CurrentSettings ?? SelectedPreset, persistSettings: true);
+            await RunConversionBatchAsync(media, CurrentSettings ?? SelectedPreset, persistSettings: true, unattended: true);
         if (images.Length > 0)
             await RunImageBatchAsync(images);
     }

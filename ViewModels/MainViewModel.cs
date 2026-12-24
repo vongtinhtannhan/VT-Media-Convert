@@ -289,11 +289,6 @@ public partial class MainViewModel : ObservableObject, IDisposable
 
     public bool IsCustomPostCommandSelected => SelectedPostAction == PostConversionAction.CustomCommand;
 
-    partial void OnSelectedPostActionChanged(PostConversionAction value)
-    {
-        OnPropertyChanged(nameof(IsCustomPostCommandSelected));
-    }
-
     // --- ReplayGain 2.0 State ---
     [ObservableProperty]
     private bool _isReplayGainScanning;
@@ -422,6 +417,7 @@ public partial class MainViewModel : ObservableObject, IDisposable
 
     public bool IsQueueConversionTab => IsAudioTab || IsVideoTab || IsDiscRipTab;
     public bool IsQueueConversionStartVisible => IsQueueConversionTab && !IsConverting && !IsImporting;
+    public bool IsConvertSelectedVisible => IsQueueConversionStartVisible && !IsDiscRipTab;
     public bool IsQueueConversionCancelVisible => IsQueueConversionTab && IsConverting;
     public bool IsQueueImportCancelVisible => IsQueueConversionTab && IsImporting;
     public bool IsImageStartVisible => IsImageTab && !IsImageConverting;
@@ -800,6 +796,7 @@ public partial class MainViewModel : ObservableObject, IDisposable
             return;
 
         _isRestoringQueue = true;
+        _suppressSummaryUpdates = true;
         const string missingSourceMessage = "Không tìm thấy file nguồn khi khôi phục hàng đợi. Hãy kết nối lại ổ đĩa rồi thử lại.";
         try
         {
@@ -861,6 +858,7 @@ public partial class MainViewModel : ObservableObject, IDisposable
         finally
         {
             _isRestoringQueue = false;
+            _suppressSummaryUpdates = false;
         }
 
         UpdateSummary();
@@ -953,6 +951,7 @@ public partial class MainViewModel : ObservableObject, IDisposable
         OnPropertyChanged(nameof(ActiveTabProgressText));
         OnPropertyChanged(nameof(IsActiveTabProcessing));
         OnPropertyChanged(nameof(IsQueueConversionTab));
+        OnPropertyChanged(nameof(IsConvertSelectedVisible));
         NotifyActiveActionVisibility();
     }
 
@@ -986,6 +985,7 @@ public partial class MainViewModel : ObservableObject, IDisposable
     private void NotifyActiveActionVisibility()
     {
         OnPropertyChanged(nameof(IsQueueConversionStartVisible));
+        OnPropertyChanged(nameof(IsConvertSelectedVisible));
         OnPropertyChanged(nameof(IsQueueConversionCancelVisible));
         OnPropertyChanged(nameof(IsQueueImportCancelVisible));
         OnPropertyChanged(nameof(IsImageStartVisible));
@@ -1095,8 +1095,14 @@ public partial class MainViewModel : ObservableObject, IDisposable
     {
         if (CurrentSettings == null) return;
 
-        // 1. Check if CurrentSettings matches an existing standard preset
-        var standard = Presets.FirstOrDefault(p => p.Id != "custom_user_preset" &&
+        // 1. Check if CurrentSettings matches an existing standard preset. This dialog only edits audio
+        // fields, which all video presets share, so a video preset can only match itself.
+        bool isVideo = CurrentSettings.TargetMediaType == MediaType.Video;
+        var candidates = isVideo ? Presets.Where(p => ReferenceEquals(p, SelectedPreset)) : Presets;
+        var standard = candidates.FirstOrDefault(p => p.Id != "custom_user_preset" &&
+            p.TargetMediaType == CurrentSettings.TargetMediaType &&
+            p.IsAudioExtraction == CurrentSettings.IsAudioExtraction &&
+            p.IsStreamCopy == CurrentSettings.IsStreamCopy &&
             p.Format == CurrentSettings.Format &&
             p.Bitrate == CurrentSettings.Bitrate &&
             p.FlacCompressionLevel == CurrentSettings.FlacCompressionLevel &&
@@ -1117,14 +1123,7 @@ public partial class MainViewModel : ObservableObject, IDisposable
             return;
         }
 
-        // 2. Otherwise create or update dedicated Custom preset
-        var custom = Presets.FirstOrDefault(p => p.Id == "custom_user_preset");
-        if (custom == null)
-        {
-            custom = new ConversionPreset { Id = "custom_user_preset" };
-            Presets.Insert(0, custom);
-        }
-
+        // 2. Otherwise replace the dedicated Custom preset
         string bitDesc = CurrentSettings.BitDepth switch
         {
             BitDepthOption.Bits_16 => "16-bit",
@@ -1153,22 +1152,18 @@ public partial class MainViewModel : ObservableObject, IDisposable
             _ => $"{CurrentSettings.Format} • {resampleDesc}"
         };
 
-        custom.Name = $"⚙️ Tùy chỉnh: {formatDetail}";
+        var custom = CurrentSettings.Clone(!isVideo ? $"⚙️ Tùy chỉnh: {formatDetail}"
+            : CurrentSettings.Name.StartsWith("⚙️", StringComparison.Ordinal) ? CurrentSettings.Name
+            : $"⚙️ Tùy chỉnh: {CurrentSettings.Name}");
+        custom.Id = "custom_user_preset";
         custom.Description = "Cấu hình tùy biến cá nhân hiện tại";
-        custom.Format = CurrentSettings.Format;
-        custom.Bitrate = CurrentSettings.Bitrate;
-        custom.UseVbr = CurrentSettings.UseVbr;
-        custom.VbrQuality = CurrentSettings.VbrQuality;
-        custom.FlacCompressionLevel = CurrentSettings.FlacCompressionLevel;
-        custom.Resampling = CurrentSettings.Resampling;
-        custom.BitDepth = CurrentSettings.BitDepth;
-        custom.UseSoxr = CurrentSettings.UseSoxr;
-        custom.UseTpdfDither = CurrentSettings.UseTpdfDither;
-        custom.NormalizeLoudness = CurrentSettings.NormalizeLoudness;
-        custom.UseDualPassLoudness = CurrentSettings.UseDualPassLoudness;
-        custom.PreserveCoverArt = CurrentSettings.PreserveCoverArt;
-        custom.PreserveMetadata = CurrentSettings.PreserveMetadata;
+        // Edited audio settings need an encoder; a copied stream would ignore them.
+        if (!isVideo) custom.IsStreamCopy = false;
 
+        if (Presets.FirstOrDefault(p => p.Id == custom.Id) is { } previous)
+            Presets.Remove(previous);
+        Presets.Insert(0, custom);
+        UpdateFilteredPresets();
         SelectedPreset = custom;
     }
 
@@ -1375,7 +1370,8 @@ public partial class MainViewModel : ObservableObject, IDisposable
 
     internal Task ImportCategorizedPathsAsync(IEnumerable<string> paths) => ImportPathsAsync(paths, routeByType: true, default);
 
-    private async Task ImportPathsAsync(IEnumerable<string> paths, bool routeByType, CancellationToken cancellationToken,
+    /// <returns>False when the user cancelled the import; what was already added stays in the queue.</returns>
+    private async Task<bool> ImportPathsAsync(IEnumerable<string> paths, bool routeByType, CancellationToken cancellationToken,
         ImportRequest? request = null)
     {
         await _importGate.WaitAsync(cancellationToken);
@@ -1387,6 +1383,13 @@ public partial class MainViewModel : ObservableObject, IDisposable
         try
         {
             await ProcessImportedPathsCoreAsync(paths, routeByType, linkedCts.Token, request);
+            return true;
+        }
+        catch (OperationCanceledException) when (linkedCts.IsCancellationRequested && !cancellationToken.IsCancellationRequested)
+        {
+            UpdateSummary();
+            OverallProgressText = "Đã hủy nhập tệp.";
+            return false;
         }
         finally
         {
@@ -1762,11 +1765,23 @@ public partial class MainViewModel : ObservableObject, IDisposable
             return;
         }
 
-        foreach (var item in selected)
+        EditQueueInBulk(() =>
         {
-            DiscImageAudioService.TryDelete(item.TemporarySourcePath);
-            AudioFiles.Remove(item);
-        }
+            foreach (var item in selected)
+            {
+                DiscImageAudioService.TryDelete(item.TemporarySourcePath);
+                AudioFiles.Remove(item);
+            }
+        });
+    }
+
+    /// <summary>Recalculates the queue summary once after many rows were added or removed.</summary>
+    private void EditQueueInBulk(Action edit)
+    {
+        bool priorSuppression = _suppressSummaryUpdates;
+        _suppressSummaryUpdates = true;
+        try { edit(); }
+        finally { _suppressSummaryUpdates = priorSuppression; }
         UpdateSummary();
     }
 
@@ -1775,9 +1790,7 @@ public partial class MainViewModel : ObservableObject, IDisposable
     {
         if (IsConverting) return;
         var items = ActiveQueueItems.ToArray();
-        bool priorSuppression = _suppressSummaryUpdates;
-        _suppressSummaryUpdates = true;
-        try
+        EditQueueInBulk(() =>
         {
             foreach (var item in items)
                 DiscImageAudioService.TryDelete(item.TemporarySourcePath);
@@ -1787,11 +1800,9 @@ public partial class MainViewModel : ObservableObject, IDisposable
             else
                 for (int index = AudioFiles.Count - 1; index >= 0; index--)
                     if (IsInActiveQueue(AudioFiles[index])) AudioFiles.RemoveAt(index);
-        }
-        finally { _suppressSummaryUpdates = priorSuppression; }
+        });
         OverallProgress = 0;
         OverallProgressText = "Sẵn sàng";
-        UpdateSummary();
     }
 
     [RelayCommand]
@@ -2399,9 +2410,25 @@ public partial class MainViewModel : ObservableObject, IDisposable
         await RunConversionBatchAsync(items, CurrentSettings ?? SelectedPreset, persistSettings: true);
     }
 
+    /// <summary>Like <see cref="StartConversion"/>, but only for the ticked rows of the current tab.</summary>
+    [RelayCommand]
+    public async Task StartSelectedConversion()
+    {
+        if (IsConverting) return;
+
+        var items = ActiveQueueItems.Where(item => item.IsSelected).ToArray();
+        if (items.Length == 0)
+        {
+            _dialogs.Info("Vui lòng tick chọn ít nhất một mục để chuyển đổi.", "Chưa chọn mục");
+            return;
+        }
+
+        await RunConversionBatchAsync(items, CurrentSettings ?? SelectedPreset, persistSettings: true);
+    }
+
     private async Task RunConversionBatchAsync(
         IReadOnlyList<AudioFileItem> requestedItems, ConversionPreset? preset, CancellationToken? watchSessionToken = null,
-        bool persistSettings = false)
+        bool persistSettings = false, bool unattended = false)
     {
         // ReplayGain rewrites the source files, so nothing may read them meanwhile.
         if (watchSessionToken is null && IsReplayGainScanning)
@@ -2415,6 +2442,7 @@ public partial class MainViewModel : ObservableObject, IDisposable
         else if (!await _conversionBatchGate.WaitAsync(0))
             return;
 
+        IReadOnlyList<AudioFileItem>? completedItems = null;
         try
         {
             // A watched file is not dropped: it waits for the scan to end.
@@ -2436,27 +2464,32 @@ public partial class MainViewModel : ObservableObject, IDisposable
                     return true;
                 });
             }
-            if (batch.Count > 0)
-                await ConvertBatchAsync(batch, preset?.Clone(), persistSettings);
+            if (batch.Count > 0 && (watchSessionToken is not null || PreparePostConversionAction(unattended)))
+                completedItems = await ConvertBatchAsync(batch, preset?.Clone(), persistSettings);
         }
         finally
         {
             _conversionBatchGate.Release();
         }
+
+        // Watched files arrive one by one: the action belongs to the batches the user starts.
+        if (watchSessionToken is null && completedItems is not null && !_disposed)
+            ExecutePostConversionAction(completedItems);
     }
 
-    private async Task ConvertBatchAsync(IReadOnlyList<AudioFileItem> batch, ConversionPreset? activePreset, bool persistSettings)
+    /// <returns>The converted items, or null when the batch did not start or was cancelled.</returns>
+    private async Task<IReadOnlyList<AudioFileItem>?> ConvertBatchAsync(IReadOnlyList<AudioFileItem> batch, ConversionPreset? activePreset, bool persistSettings)
     {
         if (!IsFfmpegAvailable)
         {
             _dialogs.Error("Không tìm thấy FFmpeg trên hệ thống. Vui lòng kiểm tra lại cài đặt FFmpeg.", "Lỗi FFmpeg");
-            return;
+            return null;
         }
 
         if (activePreset == null)
         {
             _dialogs.Warning("Vui lòng chọn hoặc tùy chỉnh một định dạng đầu ra.", "Chưa chọn định dạng");
-            return;
+            return null;
         }
 
         var filesToConvert = batch.Where(f => f.Status != ConversionStatus.Completed).ToList();
@@ -2470,7 +2503,7 @@ public partial class MainViewModel : ObservableObject, IDisposable
         if (!TryPrepareOutputDirectory(filesToConvert, outputDirectory, saveInSourceFolder, preserveFolderStructure, out string preflightError))
         {
             _dialogs.Warning(preflightError, "Kiểm tra trước khi chuyển đổi");
-            return;
+            return null;
         }
 
         if (persistSettings)
@@ -2507,12 +2540,14 @@ public partial class MainViewModel : ObservableObject, IDisposable
         var progressSync = new object();
 
         OverallProgress = 0;
+        bool hasGpuEncoder = _converterService is FfmpegAudioConverterService { GpuCapabilities.HasHardwareEncoder: true };
+        // Audio presets carry the GPU flag too (it is on by default), but only video encoding uses it.
+        bool MayUseGpu(ConversionPreset preset) => preset.TargetMediaType == MediaType.Video && preset.UseGpuAcceleration;
+        var history = await Task.Run(ConversionEstimateService.LoadRecent);
         var timeEstimates = filesToConvert.Select(item =>
         {
             var preset = item.PresetOverride ?? activePreset;
-            bool gpu = preset.TargetMediaType == MediaType.Video && preset.UseGpuAcceleration &&
-                _converterService is FfmpegAudioConverterService ffmpeg && ffmpeg.GpuCapabilities?.HasHardwareEncoder == true;
-            return ConversionEstimateService.Estimate(preset, item.Duration.TotalSeconds, gpu);
+            return history.Estimate(preset, item.Duration.TotalSeconds, hasGpuEncoder && MayUseGpu(preset));
         }).ToList();
         string estimateSuffix = timeEstimates.Count > 0 && timeEstimates.All(estimate => estimate.HasValue)
             ? $" • Dự kiến {FormatHelpers.FormatDuration(TimeSpan.FromSeconds(timeEstimates.Sum(estimate => estimate!.Value.TotalSeconds)))} (theo lịch sử máy này)"
@@ -2527,7 +2562,7 @@ public partial class MainViewModel : ObservableObject, IDisposable
 
         // Multi-threaded parallel processing using SemaphoreSlim
         int maxDegreeOfParallelism = UseAutomaticPerformanceTuning
-            ? PerformanceProfile.GetRecommendedWorkerCount(filesToConvert.Any(item => (item.PresetOverride ?? activePreset).UseGpuAcceleration))
+            ? PerformanceProfile.GetRecommendedWorkerCount(filesToConvert.Any(item => MayUseGpu(item.PresetOverride ?? activePreset)))
             : Math.Clamp(MaxParallelThreads, 1, 32);
         using var semaphore = new SemaphoreSlim(maxDegreeOfParallelism);
 
@@ -2644,6 +2679,7 @@ public partial class MainViewModel : ObservableObject, IDisposable
             }
         });
 
+        IReadOnlyList<AudioFileItem>? finishedItems = null;
         try
         {
             await Task.WhenAll(tasks);
@@ -2669,7 +2705,7 @@ public partial class MainViewModel : ObservableObject, IDisposable
                         ? $"Đã chuyển đổi {CompletedFilesCount}/{totalCount} tệp trong {duration}.\n(Lưu ý: Có {failedCount} tệp lỗi, kiểm tra bảng danh sách)"
                         : $"Xuất sắc! Đã chuyển đổi thành công {CompletedFilesCount}/{totalCount} tệp trong thời gian {duration}.";
                 var completedItems = filesToConvert.Where(item => item.Status == ConversionStatus.Completed).ToList();
-                ExecutePostConversionAction(completedItems);
+                finishedItems = completedItems;
                 string cleanupSummary = await CleanupConvertedSourcesAsync(completedItems);
                 if (cleanupSummary.Length > 0)
                     FinishedSummaryText += cleanupSummary;
@@ -2709,6 +2745,7 @@ public partial class MainViewModel : ObservableObject, IDisposable
             _conversionCts = null;
             SaveQueueSnapshot();
         }
+        return finishedItems;
     }
 
     private void UpdateOverallProgressFromItems(IReadOnlyCollection<AudioFileItem> items, int totalCount, TimeSpan elapsed, int? processedCount = null)
@@ -3313,63 +3350,6 @@ public partial class MainViewModel : ObservableObject, IDisposable
 
     private string BuildOutputBaseName(AudioFileItem item) => BuildOutputBaseName(OutputFilePattern, item);
 
-    private void ExecutePostConversionAction(IEnumerable<AudioFileItem> completedItems)
-    {
-        try
-        {
-            string actualOutputDirectory = ResolveCompletedOutputDirectory(completedItems) ?? OutputDirectory;
-            switch (SelectedPostAction)
-            {
-                case PostConversionAction.OpenOutputFolder:
-                    if (Directory.Exists(actualOutputDirectory))
-                        Process.Start(new ProcessStartInfo("explorer.exe", actualOutputDirectory) { UseShellExecute = true });
-                    break;
-                case PostConversionAction.PlayBeep:
-                    System.Media.SystemSounds.Asterisk.Play();
-                    break;
-                case PostConversionAction.ShutdownPc:
-                    if (_dialogs.Confirm("Máy tính sẽ tắt sau 60 giây. Bạn có thể hủy bằng lệnh shutdown /a. Tiếp tục?", "Xác nhận tắt máy"))
-                        Process.Start(new ProcessStartInfo("shutdown.exe", "/s /t 60 /c \"VT Media Convert: Đã hoàn tất chuyển đổi thành công.\"") { CreateNoWindow = true, UseShellExecute = false });
-                    break;
-                case PostConversionAction.CustomCommand:
-                    ExecuteCustomPostCommand(actualOutputDirectory);
-                    break;
-            }
-        }
-        catch (Exception ex) { AppLogService.Write("PostAction", "Tác vụ sau chuyển đổi thất bại.", ex); }
-    }
-
-    private static string? ResolveCompletedOutputDirectory(IEnumerable<AudioFileItem> completedItems) =>
-        completedItems
-            .Where(item => !string.IsNullOrWhiteSpace(item.OutputFilePath))
-            .Select(item => Path.GetDirectoryName(item.OutputFilePath!))
-            .FirstOrDefault(directory => !string.IsNullOrWhiteSpace(directory) && Directory.Exists(directory));
-
-    private void ExecuteCustomPostCommand(string actualOutputDirectory)
-    {
-        string executable = CustomPostCommandPath.Trim().Trim('"');
-        if (string.IsNullOrWhiteSpace(executable) || !File.Exists(executable))
-        {
-            _dialogs.Warning("Hãy chọn đường dẫn tới tệp chương trình tồn tại trước khi bật lệnh tùy chỉnh.", "Lệnh sau chuyển đổi");
-            return;
-        }
-        if (!_dialogs.Confirm($"Cho phép chạy chương trình bên ngoài sau khi chuyển đổi?\n\n{executable}", "Xác nhận chạy lệnh ngoài")) return;
-
-        string args = CustomPostCommandArguments
-            .Replace("{OutputDirectory}", QuoteCommandArgument(actualOutputDirectory), StringComparison.OrdinalIgnoreCase)
-            .Replace("{CompletedCount}", CompletedFilesCount.ToString(System.Globalization.CultureInfo.InvariantCulture), StringComparison.OrdinalIgnoreCase);
-        var startInfo = new ProcessStartInfo
-        {
-            FileName = Path.GetFullPath(executable),
-            Arguments = args,
-            WorkingDirectory = Path.GetDirectoryName(Path.GetFullPath(executable))!,
-            UseShellExecute = false,
-            CreateNoWindow = true
-        };
-        using var process = Process.Start(startInfo) ?? throw new InvalidOperationException("Windows không khởi chạy được chương trình đã chọn.");
-        AppLogService.Write("PostAction", $"Đã khởi chạy lệnh hậu xử lý (PID {process.Id}).");
-    }
-
     internal static string QuoteCommandArgument(string value)
     {
         var builder = new System.Text.StringBuilder("\"");
@@ -3630,16 +3610,18 @@ public partial class MainViewModel : ObservableObject, IDisposable
             if (added) addedCount++;
         }
 
-        foreach (var title in disc.Titles)
+        EditQueueInBulk(() =>
         {
-            var chapters = title.Chapters.Where(chapter => chapter.IsSelected).ToList();
-            if (chapters.Count != 0)
-                foreach (var chapter in chapters)
-                    Collect(title, chapter);
-            else if (title.IsSelected)
-                Collect(title, null);
-        }
-        UpdateSummary();
+            foreach (var title in disc.Titles)
+            {
+                var chapters = title.Chapters.Where(chapter => chapter.IsSelected).ToList();
+                if (chapters.Count != 0)
+                    foreach (var chapter in chapters)
+                        Collect(title, chapter);
+                else if (title.IsSelected)
+                    Collect(title, null);
+            }
+        });
         StatusSummaryText = items.Count == 0
             ? "Chưa chọn title nào."
             : $"Đã thêm {addedCount} title/chapter vào hàng đợi; mục trùng được bỏ qua.";
@@ -3683,6 +3665,7 @@ public partial class MainViewModel : ObservableObject, IDisposable
     public void Dispose()
     {
         if (_disposed) return;
+        CancelShutdown();
         _queueSaveTimer.Stop();
         SaveQueueSnapshot();
         SaveSettings();

@@ -641,7 +641,7 @@ FILE ""album.flac"" WAVE
         Assert.IsTrue(args.Contains("libx264") || args.Contains("h264_amf") || args.Contains("h264_nvenc") || args.Contains("h264_qsv"), "Must contain a valid H.264 encoder");
         CollectionAssert.Contains(args, "-vf");
         // Default Auto deinterlace runs first, then the resolution scale.
-        StringAssert.EndsWith(args[args.IndexOf("-vf") + 1], ",scale=-2:1080");
+        StringAssert.EndsWith(args[args.IndexOf("-vf") + 1], ",scale=w='if(gte(iw,ih),-2,trunc(min(1080,min(iw,ih))/2)*2)':h='if(gte(iw,ih),trunc(min(1080,min(iw,ih))/2)*2,-2)'");
         CollectionAssert.Contains(args, "aac");
     }
 

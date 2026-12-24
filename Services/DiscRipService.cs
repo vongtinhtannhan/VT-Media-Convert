@@ -971,6 +971,7 @@ public class DiscRipService : IDiscRipService
             args.AddRange(new[] { "-map", "0:v:0?", "-map", $"0:a:{audioIdx}?", "-c:v", "copy", "-c:a", "copy" });
             if (title.SelectedSubtitleTrack is { } selectedSubtitle)
                 args.AddRange(new[] { "-map", $"0:s:{selectedSubtitle.StreamIndex}?", "-c:s", GetSubtitleCodecForOutput(selectedSubtitle, outputFilePath) });
+            FfmpegAudioConverterService.AddMp4Arguments(args, outputFilePath, title.VideoCodec);
             args.Add(outputFilePath);
             return args;
         }
@@ -985,6 +986,7 @@ public class DiscRipService : IDiscRipService
             else if (preset.Format == OutputAudioFormat.WAV)
             {
                 args.AddRange(new[] { "-c:a", "pcm_s16le" });
+                args.AddRange(PcmAudioEncoding.GetLargeWavArguments(title.Duration, 0, 0));
             }
             else
             {
@@ -1033,6 +1035,7 @@ public class DiscRipService : IDiscRipService
         }
 
         args.AddRange(new[] { "-map", "0:v:0?", "-map", $"0:a:{audioIdx}?", "-c:v", vCodec });
+        FfmpegAudioConverterService.AddPixelFormatArguments(args, vCodec);
         if (title.SelectedSubtitleTrack is { } selectedTextSubtitle)
         {
             args.AddRange(new[] { "-map", $"0:s:{selectedTextSubtitle.StreamIndex}?", "-c:s", GetSubtitleCodecForOutput(selectedTextSubtitle, outputFilePath) });
@@ -1087,6 +1090,7 @@ public class DiscRipService : IDiscRipService
         if (audioUsesBitrate)
             args.AddRange(new[] { "-b:a", preset.VideoAudioBitrate });
 
+        FfmpegAudioConverterService.AddMp4Arguments(args, outputFilePath, vCodec == "copy" ? title.VideoCodec : vCodec);
         args.Add(outputFilePath);
         return args;
     }

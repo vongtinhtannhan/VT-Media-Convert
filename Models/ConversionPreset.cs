@@ -181,6 +181,10 @@ public partial class ConversionPreset : ObservableObject
     [ObservableProperty]
     private VideoResolution _videoResolution = VideoResolution.Original;
 
+    /// <summary>Off: a picture smaller than the chosen resolution keeps its own size.</summary>
+    [ObservableProperty]
+    private bool _allowUpscale;
+
     [ObservableProperty]
     private int _videoCrf = 22; // 18-28
 
@@ -399,6 +403,7 @@ public partial class ConversionPreset : ObservableObject
             VideoCodec = this.VideoCodec,
             VideoContainer = this.VideoContainer,
             VideoResolution = this.VideoResolution,
+            AllowUpscale = this.AllowUpscale,
             VideoCrf = this.VideoCrf,
             Deinterlace = this.Deinterlace,
             AutoCropBlackBars = this.AutoCropBlackBars,

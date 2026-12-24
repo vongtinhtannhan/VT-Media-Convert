@@ -162,7 +162,8 @@ public partial class MainViewModel
     public void AddOutputVariant(ConversionPreset preset, AudioFileItem? clicked = null)
     {
         int added = 0;
-        foreach (var source in TargetsOf(clicked))
+        var sources = TargetsOf(clicked).ToList();
+        EditQueueInBulk(() => sources.ForEach(source =>
         {
             var copy = PersistedQueueItem.FromItem(source).ToAudioFileItem(source.CoverArtOverrideBytes);
             copy.Id = Guid.NewGuid().ToString();
@@ -174,8 +175,7 @@ public partial class MainViewModel
             copy.PresetOverride = preset.Clone();
             AudioFiles.Add(copy);
             added++;
-        }
-        UpdateSummary();
+        }));
         ScheduleQueueSnapshotSave();
         StatusSummaryText = added > 0 ? $"Đã thêm {added} đầu ra “{preset.Name}”." : "Chọn tệp để thêm đầu ra.";
     }

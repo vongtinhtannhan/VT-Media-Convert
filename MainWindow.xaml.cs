@@ -316,7 +316,17 @@ public partial class MainWindow : FluentWindow
             Dispatcher.BeginInvoke(UpdateTaskbarProgress);
             return;
         }
-        if (e.PropertyName == nameof(MainViewModel.VideoPreviewPath))
+        if (e.PropertyName == nameof(MainViewModel.IsShutdownPending))
+        {
+            Dispatcher.BeginInvoke(() =>
+            {
+                if (!ViewModel.IsShutdownPending) return;
+                // Whoever is at the PC must see the countdown, whatever they are doing.
+                RestoreFromTray();
+                CancelShutdownButton.Focus();
+            });
+        }
+        else if (e.PropertyName == nameof(MainViewModel.VideoPreviewPath))
         {
             Dispatcher.BeginInvoke(async () =>
             {

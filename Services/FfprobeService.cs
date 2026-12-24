@@ -150,6 +150,9 @@ public static class FfprobeService
     internal static MediaProbeResult? ParseFfmpegInputInfo(string stderr)
     {
         if (string.IsNullOrWhiteSpace(stderr)) return null;
+        // What follows describes FFmpeg's output, whose streams would be counted a second time.
+        if (Regex.Match(stderr, @"^(?:Stream mapping:|Output #)", RegexOptions.Multiline) is { Success: true } outputPart)
+            stderr = stderr[..outputPart.Index];
 
         var result = new MediaProbeResult();
         var durationMatch = Regex.Match(stderr, @"Duration:\s*(\d{2}):(\d{2}):(\d{2}(?:\.\d+)?)", RegexOptions.IgnoreCase);
@@ -174,6 +177,13 @@ public static class FfprobeService
                     result.Width = width;
                     result.Height = height;
                 }
+                // "Video: hevc (Main 10) (hev1 / 0x31766568), yuv420p10le(tv), ... 25 fps, 25 tbr"
+                result.VideoProfile = Regex.Match(stream, @"Video:\s*[^,\s]+\s+\((?<profile>[^)/]+)\)", RegexOptions.IgnoreCase).Groups["profile"].Value;
+                result.PixelFormat = Regex.Match(stream, @"Video:[^,]*(?:\([^)]*\)[^,]*)*,\s*(?<format>[a-z][a-z0-9]*)", RegexOptions.IgnoreCase).Groups["format"].Value;
+                var rate = Regex.Match(stream, @"(?<rate>\d+(?:\.\d+)?)(?<kilo>k?) fps\b");
+                if (rate.Success)
+                    result.Fps = double.Parse(rate.Groups["rate"].Value, CultureInfo.InvariantCulture) * (rate.Groups["kilo"].Length > 0 ? 1000 : 1);
+                result.Rotation = ReadRotation(stderr, line.Index + line.Length);
                 // e.g. "yuv420p10le(tv, bt2020nc/bt2020/smpte2084)" = space/primaries/transfer
                 var color = Regex.Match(stream, @"\((?:tv|pc)?,?\s*(?<space>[\w-]+)/(?<primaries>[\w-]+)/(?<transfer>[\w-]+)");
                 if (color.Success)
@@ -274,13 +284,24 @@ public static class FfprobeService
         return result.HasVideo || result.HasAudio || result.HasSubtitles ? result : null;
     }
 
+    /// <summary>The rotation FFmpeg lists under a stream, before the next stream starts.</summary>
+    private static int ReadRotation(string stderr, int streamEnd)
+    {
+        int next = stderr.IndexOf("Stream #", streamEnd, StringComparison.Ordinal);
+        string details = next < 0 ? stderr[streamEnd..] : stderr[streamEnd..next];
+        var rotation = Regex.Match(details, @"rotation of (?<degrees>-?\d+(?:\.\d+)?) degrees");
+        return rotation.Success ? NormalizeRotation(double.Parse(rotation.Groups["degrees"].Value, CultureInfo.InvariantCulture)) : 0;
+    }
+
+    private static int NormalizeRotation(double degrees) => (((int)Math.Round(degrees) % 360) + 360) % 360;
+
     private static int ReadRotation(JsonElement stream)
     {
         if (!stream.TryGetProperty("side_data_list", out var sideData)) return 0;
         foreach (var entry in sideData.EnumerateArray())
         {
             if (entry.TryGetProperty("rotation", out var rotation) && rotation.TryGetDouble(out double degrees))
-                return (((int)Math.Round(degrees) % 360) + 360) % 360;
+                return NormalizeRotation(degrees);
         }
         return 0;
     }
@@ -475,7 +496,7 @@ public static class FfprobeService
         catch { return null; }
     }
 
-    private static async Task<MediaProbeResult?> ProbeWithFfmpegAsync(string filePath, IReadOnlyList<string>? inputOptions, CancellationToken ct)
+    internal static async Task<MediaProbeResult?> ProbeWithFfmpegAsync(string filePath, IReadOnlyList<string>? inputOptions, CancellationToken ct)
     {
         try
         {

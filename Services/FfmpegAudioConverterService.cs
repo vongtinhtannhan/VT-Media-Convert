@@ -111,9 +111,20 @@ public class FfmpegAudioConverterService : IAudioConverterService
 
         bool cpuSuccess = await ConvertAttemptAsync(item, preset, outputDirectory, cancellationToken, progress,
             deepOutputVerification, allowGpu: false, new ConversionAttemptState());
-        if (cpuSuccess)
+        if (cpuSuccess && !await IsUnusualForHardwareAsync(item, attempt.Encoder, cancellationToken))
             DisableHardwareEncoding(attempt.Encoder, hardwareError);
         return cpuSuccess;
+    }
+
+    /// <summary>
+    /// True when the source's own pixel format (10-bit, 4:2:2, 4:4:4) may be why the hardware refused it: that says
+    /// nothing about the next file. H.264 is always converted to 8-bit 4:2:0 first, so there it is no excuse.
+    /// </summary>
+    private static async Task<bool> IsUnusualForHardwareAsync(AudioFileItem item, string encoder, CancellationToken cancellationToken)
+    {
+        if (encoder.StartsWith("h264", StringComparison.OrdinalIgnoreCase)) return false;
+        string? pixelFormat = (await FfprobeService.ProbeSourceAsync(item, cancellationToken))?.PixelFormat;
+        return !string.IsNullOrEmpty(pixelFormat) && pixelFormat is not ("yuv420p" or "yuvj420p" or "nv12");
     }
 
     /// <summary>Errors that say nothing about the encoder: a CPU retry would fail the same way.</summary>
@@ -245,6 +256,9 @@ public class FfmpegAudioConverterService : IAudioConverterService
             // AMF converts colour itself when the output colour tags are unspecified, so it needs the source's tags.
             MediaProbeResult? colorSource = subtitleSource;
             if (!toneMapHdr && videoEncoder.Contains("amf", StringComparison.OrdinalIgnoreCase))
+                colorSource ??= await FfprobeService.ProbeSourceAsync(item, cancellationToken);
+            // A copied stream keeps its codec, which decides the MP4 tag.
+            if (videoEncoder == "copy" && IsMp4Family(outputFilePath))
                 colorSource ??= await FfprobeService.ProbeSourceAsync(item, cancellationToken);
 
             if (preset.TargetMediaType == MediaType.Video && preset.BurnInSubtitle)
@@ -782,6 +796,7 @@ public class FfmpegAudioConverterService : IAudioConverterService
             string vCodec = ResolveVideoEncoder(preset, gpuCaps);
 
             args.AddRange(new[] { "-c:v", vCodec });
+            AddPixelFormatArguments(args, vCodec);
 
             if (vCodec != "copy")
             {
@@ -897,6 +912,7 @@ public class FfmpegAudioConverterService : IAudioConverterService
             }
 
             // Output destination
+            AddMp4Arguments(args, outputFilePath, vCodec == "copy" ? (colorSource ?? subtitleSource)?.VideoCodec : vCodec);
             args.Add(outputFilePath);
             return args;
         }
@@ -994,6 +1010,9 @@ public class FfmpegAudioConverterService : IAudioConverterService
                     args.AddRange(new[] { "-c:a", "pcm_s16le" });
                 else
                     args.AddRange(new[] { "-c:a", originalWavCodec ?? PcmAudioEncoding.GetWavCodec(item.BitsPerSample) });
+                int wavSampleRate = GetTargetSampleRate(preset.Resampling);
+                args.AddRange(PcmAudioEncoding.GetLargeWavArguments(GetOutputDuration(item, preset),
+                    wavSampleRate > 0 ? wavSampleRate : item.SampleRate, item.Channels));
                 break;
 
             case OutputAudioFormat.ALAC:
@@ -1084,6 +1103,40 @@ public class FfmpegAudioConverterService : IAudioConverterService
         if (process.ExitCode == 0) return null;
         lock (tail)
             return ExtractSignificantError(string.Join(Environment.NewLine, tail));
+    }
+
+    /// <summary>Sample rate the user asked for; 0 = keep the source's.</summary>
+    private static int GetTargetSampleRate(ResampleQuality resampling) => resampling switch
+    {
+        ResampleQuality.CD_44k => 44100,
+        ResampleQuality.Studio_48k => 48000,
+        ResampleQuality.HiRes_96k => 96000,
+        ResampleQuality.HiRes_192k => 192000,
+        _ => 0
+    };
+
+    /// <summary>
+    /// H.264 is the "plays everywhere" choice, but TVs and phones only decode 8-bit 4:2:0; left alone, FFmpeg
+    /// keeps a 10-bit or 4:4:4 source as it is. HEVC and AV1 decoders handle 10-bit, so those keep it.
+    /// </summary>
+    internal static void AddPixelFormatArguments(List<string> args, string videoEncoder)
+    {
+        if (videoEncoder == "libx264" || videoEncoder.StartsWith("h264_", StringComparison.OrdinalIgnoreCase))
+            args.AddRange(["-pix_fmt", videoEncoder.Contains("qsv", StringComparison.OrdinalIgnoreCase) ? "nv12" : "yuv420p"]);
+    }
+
+    internal static bool IsMp4Family(string outputPath) =>
+        Path.GetExtension(outputPath).ToLowerInvariant() is ".mp4" or ".mov" or ".m4v";
+
+    /// <param name="videoCodec">The encoder used, or the source codec when the stream is copied.</param>
+    internal static void AddMp4Arguments(List<string> args, string outputPath, string? videoCodec)
+    {
+        if (!IsMp4Family(outputPath)) return;
+        // Apple players only open HEVC tagged hvc1; FFmpeg writes hev1 by default.
+        if (videoCodec is not null && (videoCodec.Contains("hevc", StringComparison.OrdinalIgnoreCase) || videoCodec == "libx265"))
+            args.AddRange(["-tag:v", "hvc1"]);
+        // The index goes first, so playback over a network starts before the whole file has arrived.
+        args.AddRange(["-movflags", "+faststart"]);
     }
 
     internal static string ResolveVideoEncoder(ConversionPreset preset, GpuHardwareCapabilities? gpuCaps) =>
@@ -1246,6 +1299,30 @@ public class FfmpegAudioConverterService : IAudioConverterService
         "zscale=t=linear:npl=100,format=gbrpf32le,zscale=p=bt709,tonemap=tonemap=hable:desat=0," +
         "zscale=t=bt709:m=bt709:r=tv,format=yuv420p";
 
+    /// <summary>
+    /// "1080p" is the shorter side, so a portrait video becomes 1080x1920 and not 608x1080.
+    /// FFmpeg evaluates the sizes itself (iw/ih), after the crop and rotation before this filter.
+    /// </summary>
+    private static string? GetScaleFilter(ConversionPreset preset, bool cropped)
+    {
+        int size = GetTargetVideoHeight(preset.VideoResolution);
+        if (size <= 0) return null;
+
+        if (!cropped)
+        {
+            string shortSide = preset.AllowUpscale ? $"{size}" : $"trunc(min({size},min(iw,ih))/2)*2";
+            return $"scale=w='if(gte(iw,ih),-2,{shortSide})':h='if(gte(iw,ih),{shortSide},-2)'";
+        }
+
+        // A cropped (wider than 16:9) picture must fit the 16:9 resolution box,
+        // otherwise scaling its short side to the full size would make it wider than e.g. 1920.
+        int longSide = (size * 16 / 9 + 1) / 2 * 2;
+        string width = $"if(gte(iw,ih),{longSide},{size})", height = $"if(gte(iw,ih),{size},{longSide})";
+        if (!preset.AllowUpscale)
+            (width, height) = ($"min(iw,{width})", $"min(ih,{height})");
+        return $"scale=w='{width}':h='{height}':force_original_aspect_ratio=decrease:force_divisible_by=2";
+    }
+
     internal static List<string> BuildVideoFilters(ConversionPreset preset, string? cropFilter, bool toneMapHdr = false)
     {
         var filters = new List<string>();
@@ -1262,21 +1339,8 @@ public class FfmpegAudioConverterService : IAudioConverterService
         if (preset.FlipHorizontal)
             filters.Add("hflip");
 
-        int targetHeight = GetTargetVideoHeight(preset.VideoResolution);
-        if (targetHeight > 0)
-        {
-            if (string.IsNullOrWhiteSpace(cropFilter))
-            {
-                filters.Add($"scale=-2:{targetHeight}");
-            }
-            else
-            {
-                // A cropped (wider than 16:9) picture must fit the 16:9 resolution box,
-                // otherwise scaling to the full height would make it wider than e.g. 1920.
-                int targetWidth = (targetHeight * 16 / 9 + 1) / 2 * 2;
-                filters.Add($"scale={targetWidth}:{targetHeight}:force_original_aspect_ratio=decrease:force_divisible_by=2");
-            }
-        }
+        if (GetScaleFilter(preset, cropped: !string.IsNullOrWhiteSpace(cropFilter)) is { } scale)
+            filters.Add(scale);
         // Tone map after scaling: the float conversion is far cheaper on the smaller frame.
         if (toneMapHdr)
             filters.Add(HdrToSdrFilter);
@@ -1384,7 +1448,9 @@ public class FfmpegAudioConverterService : IAudioConverterService
             if (stderr is null) continue;
             if (ParseCropDetect(stderr) is { } rect)
                 samples.Add(rect);
-            if ((width <= 0 || height <= 0) && VideoSizeRegex.Match(stderr) is { Success: true } size)
+            // The last size FFmpeg prints is that of the frames cropdetect saw. The item holds the stored
+            // size, which has width and height swapped for video a phone recorded upright.
+            if (VideoSizeRegex.Matches(stderr).LastOrDefault() is { } size)
             {
                 width = int.Parse(size.Groups[1].Value, CultureInfo.InvariantCulture);
                 height = int.Parse(size.Groups[2].Value, CultureInfo.InvariantCulture);
@@ -1485,14 +1551,7 @@ public class FfmpegAudioConverterService : IAudioConverterService
 
         // Sample rate filter. It must come AFTER loudnorm: loudnorm always outputs
         // 192 kHz, so a resampler placed before it would be silently overridden.
-        int targetSampleRate = preset.Resampling switch
-        {
-            ResampleQuality.CD_44k => 44100,
-            ResampleQuality.Studio_48k => 48000,
-            ResampleQuality.HiRes_96k => 96000,
-            ResampleQuality.HiRes_192k => 192000,
-            _ => 0
-        };
+        int targetSampleRate = GetTargetSampleRate(preset.Resampling);
         if (targetSampleRate == 0 && applyLoudnorm)
             targetSampleRate = GetDecodedSourceSampleRate(item, isDsdInput);
 
@@ -1731,9 +1790,6 @@ public class FfmpegAudioConverterService : IAudioConverterService
     {
         try
         {
-            string folder = AppPaths.RoamingDirectory;
-            Directory.CreateDirectory(folder);
-            string historyPath = Path.Combine(folder, "history.jsonl");
             var record = new
             {
                 Timestamp = DateTimeOffset.Now,
@@ -1746,7 +1802,7 @@ public class FfmpegAudioConverterService : IAudioConverterService
                 ProcessingDurationSeconds = processingDuration.TotalSeconds,
                 GpuUsed = gpuUsed
             };
-            File.AppendAllText(historyPath, JsonSerializer.Serialize(record) + Environment.NewLine, Encoding.UTF8);
+            ConversionEstimateService.Append(JsonSerializer.Serialize(record));
         }
         catch
         {

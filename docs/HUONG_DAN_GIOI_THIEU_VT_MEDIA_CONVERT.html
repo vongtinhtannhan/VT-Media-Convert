@@ -122,7 +122,7 @@
       <div class="steps">
         <div class="step">Chọn <strong>Video</strong>, thêm tệp hoặc thư mục video.</div>
         <div class="step">Chọn <em>Định dạng bao chứa</em> (MP4, MKV, WebM, MOV) và <em>Bộ mã hóa video</em> (H.264, H.265, AV1, VP9, hoặc Copy).</div>
-        <div class="step">Chọn <em>Độ phân giải xuất</em> (giữ nguyên hoặc 4K/2K/1080p/720p/480p).</div>
+        <div class="step">Chọn <em>Độ phân giải xuất</em> (giữ nguyên hoặc 4K/2K/1080p/720p/480p). Độ phân giải tính theo cạnh ngắn nên video dọc vẫn là video dọc; video nhỏ hơn giữ nguyên kích thước, trừ khi bật <em>Cho phép phóng to video nhỏ hơn</em>.</div>
         <div class="step">Chọn chất lượng: bitrate cố định, bitrate tùy chỉnh (ví dụ <code>8000k</code>, <code>12M</code>) hoặc <strong>CRF</strong> (giá trị thấp hơn = nét hơn, chuẩn 18–23).</div>
         <div class="step">Chọn <em>Audio kèm theo</em> (AAC/AC3/Opus), bitrate audio và <em>Track audio</em> (mặc định tự chọn track đầu).</div>
         <div class="step">Chọn phụ đề: <em>Không nhúng</em>, <em>Track đã chọn</em> hoặc <em>Tất cả track</em> (MKV giữ PGS/VobSub).</div>
@@ -269,7 +269,7 @@
         <tr><td>Tiến độ trên taskbar</td><td>Biểu tượng app trên taskbar hiện tiến độ; màu vàng khi tạm dừng, màu đỏ nếu có tệp lỗi.</td></tr>
         <tr><td>Chống ngủ máy</td><td>Máy không tự ngủ khi app đang xử lý; tạm dừng hàng đợi thì máy được ngủ bình thường.</td></tr>
         <tr><td>Khôi phục hàng đợi</td><td>Khi mở lại app, danh sách chưa xong được phục hồi — kiểm tra nguồn/đích rồi bấm Bắt đầu.</td></tr>
-        <tr><td>Sau khi xong</td><td>Không làm gì · Mở thư mục xuất · Phát chuông · Tắt máy (xác nhận, đếm 60 giây) · Chạy lệnh tùy chỉnh (chọn chương trình, tham số hỗ trợ <code>{OutputDirectory}</code>, <code>{CompletedCount}</code>; luôn hỏi xác nhận).</td></tr>
+        <tr><td>Sau khi xong</td><td>Không làm gì · Mở thư mục xuất · Phát chuông · Tắt máy (hỏi lúc bắt đầu, xong thì đếm ngược 60 giây có nút <em>Hủy tắt máy</em>) · Chạy lệnh tùy chỉnh (chọn chương trình, tham số hỗ trợ <code>{OutputDirectory}</code>, <code>{CompletedCount}</code>; hỏi xác nhận lúc bắt đầu). Không áp dụng cho tệp của Watch Folder.</td></tr>
       </table>
       <h3>Phím tắt (tab Âm thanh và Video)</h3>
       <table>
@@ -279,6 +279,7 @@
         <tr><td><code>Ctrl+A</code></td><td>Chọn tất cả</td></tr>
         <tr><td><code>Delete</code></td><td>Xóa các tệp đang đánh dấu khỏi danh sách (không xóa tệp trên đĩa)</td></tr>
         <tr><td><code>Ctrl+Enter</code></td><td>Bắt đầu chuyển đổi</td></tr>
+        <tr><td><code>Ctrl+Shift+Enter</code></td><td>Chỉ chuyển đổi các mục đang đánh dấu (nút <em>Chuyển mục chọn</em>)</td></tr>
         <tr><td><code>Ctrl+↑</code> / <code>Ctrl+↓</code></td><td>Đổi thứ tự tệp đang chọn</td></tr>
       </table>
       <p class="small">Máy ít RAM hoặc xử lý video 4K: nên giảm số luồng để tránh thiếu tài nguyên.</p>

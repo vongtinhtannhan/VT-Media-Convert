@@ -8,7 +8,7 @@ public partial class MainViewModel
     /// <summary>Only on the audio/video queue, and never behind an open panel or dialog.</summary>
     public bool CanUseQueueShortcuts => IsStandardQueueTab && !IsCustomSettingsOpen && !IsTagEditorOpen &&
         !IsConversionModalOpen && !IsWaveformTrimmerOpen && !IsSourceInfoOpen && !IsSpectrogramModalOpen &&
-        !IsVideoPreviewOpen;
+        !IsVideoPreviewOpen && !IsShutdownPending;
 
     /// <param name="focused">The row that has keyboard focus, used for reordering.</param>
     public void RunQueueShortcut(QueueShortcut shortcut, AudioFileItem? focused)
@@ -22,6 +22,7 @@ public partial class MainViewModel
             case QueueShortcut.SelectAll: SelectAll(); break;
             case QueueShortcut.RemoveSelected: RemoveSelected(); break;
             case QueueShortcut.Start: StartConversionCommand.Execute(null); break;
+            case QueueShortcut.StartSelected: StartSelectedConversionCommand.Execute(null); break;
             case QueueShortcut.MoveUp: MoveItemUp(target); break;
             case QueueShortcut.MoveDown: MoveItemDown(target); break;
         }

@@ -70,6 +70,8 @@ public sealed class AudioEditService
                 ? await FfprobeService.ProbeAsync(inputFilePath, cancellationToken)
                 : null;
             AddEncodingArgs(args, format, bitrate, sourceProbe?.BitsPerSample ?? 0, sourceProbe?.AudioCodec);
+            if (format == OutputAudioFormat.WAV)
+                args.AddRange(PcmAudioEncoding.GetLargeWavArguments(TimeSpan.FromSeconds(duration), sourceProbe?.SampleRate ?? 0, sourceProbe?.Channels ?? 0));
             args.Add(output);
 
             progress?.Report(10);
@@ -198,9 +200,10 @@ public sealed class AudioEditService
                 {
                     "-c:a", intermediateCodec,
                     "-ar", sampleRate.ToString(CultureInfo.InvariantCulture),
-                    "-ac", channels.ToString(CultureInfo.InvariantCulture),
-                    part
+                    "-ac", channels.ToString(CultureInfo.InvariantCulture)
                 });
+                partArgs.AddRange(PcmAudioEncoding.GetLargeWavArguments(TimeSpan.FromSeconds(segment.DurationSeconds), sampleRate, channels));
+                partArgs.Add(part);
                 await RunAsync(partArgs, cancellationToken);
                 rendered.Add(part);
 
@@ -231,6 +234,9 @@ public sealed class AudioEditService
             }
 
             AddEncodingArgs(args, format, bitrate, bitsPerSample, floatCodec);
+            if (format == OutputAudioFormat.WAV)
+                args.AddRange(PcmAudioEncoding.GetLargeWavArguments(
+                    TimeSpan.FromSeconds(validSegments.Sum(s => s.DurationSeconds) + Math.Max(0, silenceGapSeconds) * validSegments.Count), sampleRate, channels));
             args.Add(output);
 
             await RunAsync(args, cancellationToken);

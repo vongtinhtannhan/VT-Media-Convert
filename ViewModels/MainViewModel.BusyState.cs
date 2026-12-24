@@ -44,7 +44,7 @@ public partial class MainViewModel
                 base.OnPropertyChanged(new PropertyChangedEventArgs(nameof(IsAnyTaskRunning)));
                 base.OnPropertyChanged(new PropertyChangedEventArgs(nameof(RunningTaskPercent)));
                 break;
-            case nameof(IsQueuePaused):
+            case nameof(IsQueuePaused) or nameof(IsShutdownPending):
                 KeepAwake.Set(ShouldStayAwake);
                 break;
             case nameof(OverallProgress) or nameof(ImageOverallProgress) or nameof(AiProgress)
@@ -58,5 +58,5 @@ public partial class MainViewModel
     // A paused queue does no work, so the computer may sleep unless something else is running.
     private bool ShouldStayAwake =>
         (IsConverting && !IsQueuePaused) || IsImageConverting || IsAiBusy || IsAudioEditing || IsAudioCdBusy ||
-        IsReplayGainScanning || IsVideoToolBusy;
+        IsReplayGainScanning || IsVideoToolBusy || IsShutdownPending;
 }

@@ -53,16 +53,16 @@ public sealed class DeinterlaceCropTests
         var args = FfmpegAudioConverterService.BuildFfmpegArguments(new AudioFileItem { FilePath = "in.mkv" },
             VideoPreset(DeinterlaceMode.Auto, VideoResolution.Res_720p), "out.mp4", null, cropFilter: "crop=1920:800:0:140");
         Assert.AreEqual(
-            "bwdif=mode=send_frame:parity=auto:deint=interlaced,crop=1920:800:0:140,scale=1280:720:force_original_aspect_ratio=decrease:force_divisible_by=2",
+            "bwdif=mode=send_frame:parity=auto:deint=interlaced,crop=1920:800:0:140,scale=w='min(iw,if(gte(iw,ih),1280,720))':h='min(ih,if(gte(iw,ih),720,1280))':force_original_aspect_ratio=decrease:force_divisible_by=2",
             Option(args, "-vf"));
     }
 
     [TestMethod]
-    public void NoCrop_KeepsPreviousScaleBehaviour()
+    public void NoCrop_LimitsTheShorterSide()
     {
         var args = FfmpegAudioConverterService.BuildFfmpegArguments(new AudioFileItem { FilePath = "in.mkv" },
             VideoPreset(DeinterlaceMode.Off, VideoResolution.Res_1080p), "out.mp4", null);
-        Assert.AreEqual("scale=-2:1080", Option(args, "-vf"));
+        Assert.AreEqual("scale=w='if(gte(iw,ih),-2,trunc(min(1080,min(iw,ih))/2)*2)':h='if(gte(iw,ih),trunc(min(1080,min(iw,ih))/2)*2,-2)'", Option(args, "-vf"));
     }
 
     [TestMethod]

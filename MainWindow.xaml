@@ -643,6 +643,7 @@
                                         <TextBlock Text="Độ phân giải xuất:" FontSize="12" Foreground="{DynamicResource TextSecondary}" Margin="0,0,0,4"/>
                                         <ComboBox ItemsSource="{Binding AvailableVideoResolutions}"
                                                   SelectedItem="{Binding CurrentSettings.VideoResolution}"
+                                                  ToolTip="Tính theo cạnh ngắn: 1080p là 1920x1080 với video ngang và 1080x1920 với video dọc."
                                                   Height="34" Margin="0,0,0,10"
                                                   VerticalContentAlignment="Center">
                                             <ComboBox.ItemTemplate>
@@ -651,6 +652,11 @@
                                                 </DataTemplate>
                                             </ComboBox.ItemTemplate>
                                         </ComboBox>
+
+                                        <CheckBox IsChecked="{Binding CurrentSettings.AllowUpscale}"
+                                                  Content="Cho phép phóng to video nhỏ hơn"
+                                                  FontSize="12" Margin="0,0,0,10"
+                                                  ToolTip="Tắt: video nhỏ hơn độ phân giải đã chọn giữ nguyên kích thước. Bật: phóng to lên đúng độ phân giải đã chọn; tệp lớn hơn nhưng không nét hơn."/>
 
                                         <!-- Deinterlace (DVD / TV sources) -->
                                         <TextBlock Text="Khử xen kẽ (Deinterlace):" FontSize="12" Foreground="{DynamicResource TextSecondary}" Margin="0,0,0,4"/>
@@ -1411,6 +1417,17 @@
                                 </ui:Button>
 
                                 <Separator Style="{StaticResource {x:Static ToolBar.SeparatorStyleKey}}" Margin="4,4,8,4"/>
+
+                                <ui:Button Command="{Binding StartSelectedConversionCommand}"
+                                           Visibility="{Binding IsConvertSelectedVisible, Converter={StaticResource BooleanToVisibilityConverter}}"
+                                           Appearance="Secondary"
+                                           Margin="0,0,5,0" Padding="10,0" Height="34"
+                                           ToolTip="Chỉ chuyển đổi các mục đã đánh dấu (Ctrl+Shift+Enter)" AutomationProperties.Name="Chỉ chuyển đổi các mục đã đánh dấu (Ctrl+Shift+Enter)">
+                                    <StackPanel Orientation="Horizontal">
+                                        <ui:SymbolIcon Symbol="Play24" Margin="0,0,5,0" FontSize="14" Foreground="{DynamicResource Accent}"/>
+                                        <TextBlock Text="Chuyển mục chọn" FontSize="12" VerticalAlignment="Center"/>
+                                    </StackPanel>
+                                </ui:Button>
 
                                 <ui:Button Command="{Binding RemoveSelectedCommand}" 
                                            Appearance="Secondary"
@@ -3006,7 +3023,7 @@
                                           SelectedValuePath="Tag"
                                           Height="34" Width="140"
                                           VerticalContentAlignment="Center"
-                                          ToolTip="Tự động thực hiện sau khi chuyển đổi xong tất cả tệp">
+                                          ToolTip="Tự động thực hiện sau khi chuyển đổi xong tất cả tệp (không áp dụng cho tệp của Watch Folder)">
                                     <ComboBoxItem Content="Không làm gì" Tag="{x:Static models:PostConversionAction.None}"/>
                                     <ComboBoxItem Content="Mở thư mục xuất" Tag="{x:Static models:PostConversionAction.OpenOutputFolder}"/>
                                     <ComboBoxItem Content="Phát chuông báo" Tag="{x:Static models:PostConversionAction.PlayBeep}"/>
@@ -4205,6 +4222,26 @@
                         </ui:Button>
                     </Grid>
                 </Grid>
+            </Border>
+        </Grid>
+
+        <!-- Countdown before the PC shuts down -->
+        <Grid Panel.ZIndex="300" Background="#E60B0F17"
+              Visibility="{Binding IsShutdownPending, Converter={StaticResource BooleanToVisibilityConverter}}">
+            <Border Width="440" Padding="28,24" CornerRadius="12" BorderThickness="1"
+                    Background="{DynamicResource Surface1}" BorderBrush="{DynamicResource Danger}"
+                    HorizontalAlignment="Center" VerticalAlignment="Center">
+                <StackPanel>
+                    <TextBlock Text="Đã chuyển đổi xong" FontSize="18" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimary}"/>
+                    <TextBlock Text="{Binding ShutdownCountdownText}" FontSize="14" TextWrapping="Wrap" Margin="0,10,0,0"
+                               Foreground="{DynamicResource TextPrimary}" AutomationProperties.LiveSetting="Assertive"/>
+                    <TextBlock Text="Hãy lưu tài liệu đang mở ở các chương trình khác." FontSize="12" TextWrapping="Wrap" Margin="0,6,0,0"
+                               Foreground="{DynamicResource TextSecondary}"/>
+                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,22,0,0">
+                        <ui:Button Command="{Binding ShutdownNowCommand}" Appearance="Secondary" Content="Tắt ngay" Padding="16,8" Margin="0,0,10,0"/>
+                        <ui:Button x:Name="CancelShutdownButton" Command="{Binding CancelShutdownCommand}" Appearance="Primary" Content="Hủy tắt máy" Padding="20,8"/>
+                    </StackPanel>
+                </StackPanel>
             </Border>
         </Grid>
 

@@ -28,7 +28,11 @@ internal static partial class FfmpegRunner
                 UseShellExecute = false, CreateNoWindow = true, RedirectStandardError = true,
                 StandardErrorEncoding = Encoding.UTF8
             };
-            foreach (string argument in new[] { "-y", "-hide_banner", "-nostdin" }.Concat(arguments).Append(output))
+            var options = new List<string>();
+            FfmpegAudioConverterService.AddMp4Arguments(options, output, videoCodec: null);
+            if (Path.GetExtension(output).Equals(".wav", StringComparison.OrdinalIgnoreCase))
+                options.AddRange(PcmAudioEncoding.GetLargeWavArguments(expectedDuration, 0, 0));
+            foreach (string argument in new[] { "-y", "-hide_banner", "-nostdin" }.Concat(arguments).Concat(options).Append(output))
                 start.ArgumentList.Add(argument);
 
             using var process = Process.Start(start) ?? throw new InvalidOperationException("Không chạy được FFmpeg.");

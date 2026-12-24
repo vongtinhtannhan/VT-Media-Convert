@@ -1,4 +1,5 @@
 using System.IO;
+using System.Text;
 using System.Text.RegularExpressions;
 
 namespace VTMediaConvert.Services;
@@ -33,11 +34,41 @@ public class CueSheet
 
 public static class CueSheetParser
 {
-    private static readonly Regex FileRegex = new(@"^\s*FILE\s+[""']?(.+?)[""']?\s+([A-Z]+)", RegexOptions.IgnoreCase | RegexOptions.Compiled);
+    private static readonly Regex FileRegex = new(@"^\s*FILE\s+(?:""(?<name>[^""]+)""|'(?<name>[^']+)'|(?<name>.+?))(?:\s+\w+)?\s*$", RegexOptions.IgnoreCase | RegexOptions.Compiled);
     private static readonly Regex TrackRegex = new(@"^\s*TRACK\s+(\d+)\s+AUDIO", RegexOptions.IgnoreCase | RegexOptions.Compiled);
     private static readonly Regex TitleRegex = new(@"^\s*TITLE\s+[""']?(.+?)[""']?\s*$", RegexOptions.IgnoreCase | RegexOptions.Compiled);
     private static readonly Regex PerformerRegex = new(@"^\s*PERFORMER\s+[""']?(.+?)[""']?\s*$", RegexOptions.IgnoreCase | RegexOptions.Compiled);
-    private static readonly Regex IndexRegex = new(@"^\s*INDEX\s+01\s+(\d{2}):(\d{2}):(\d{2})", RegexOptions.IgnoreCase | RegexOptions.Compiled);
+    private static readonly Regex IndexRegex = new(@"^\s*INDEX\s+01\s+(\d{2,3}):(\d{2}):(\d{2})", RegexOptions.IgnoreCase | RegexOptions.Compiled);
+
+    // Tried in this order after the PC's own code page: Western, Vietnamese, Japanese, Chinese, Korean, Cyrillic.
+    private static readonly int[] LegacyCodePages = [0, 1252, 1258, 932, 936, 950, 949, 1251];
+
+    /// <summary>
+    /// CUE sheets carry no encoding. Unicode is recognised by itself; for older sheets the first code page that
+    /// yields the names of audio files that really exist wins, otherwise the PC's own code page is used.
+    /// </summary>
+    private static string ReadText(string cueFilePath, string cueDir)
+    {
+        byte[] bytes = File.ReadAllBytes(cueFilePath);
+        try
+        {
+            using var reader = new StreamReader(new MemoryStream(bytes),
+                new UTF8Encoding(encoderShouldEmitUTF8Identifier: false, throwOnInvalidBytes: true), detectEncodingFromByteOrderMarks: true);
+            return reader.ReadToEnd();
+        }
+        catch (DecoderFallbackException) { }
+
+        var texts = LegacyCodePages.Select(CodePagesEncodingProvider.Instance.GetEncoding).OfType<Encoding>()
+            .Select(encoding => encoding.GetString(bytes)).ToList();
+        return texts.FirstOrDefault(text => ReferencesExistingFiles(text, cueDir)) ?? texts.FirstOrDefault() ?? Encoding.Latin1.GetString(bytes);
+    }
+
+    private static bool ReferencesExistingFiles(string text, string cueDir)
+    {
+        var names = text.Split('\n').Select(line => FileRegex.Match(line)).Where(match => match.Success)
+            .Select(match => match.Groups["name"].Value).ToList();
+        return names.Count > 0 && names.All(name => File.Exists(Path.Combine(cueDir, name)));
+    }
 
     public static CueSheet? Parse(string cueFilePath)
     {
@@ -45,9 +76,9 @@ public static class CueSheetParser
 
         try
         {
-            var lines = File.ReadAllLines(cueFilePath);
             var cue = new CueSheet { CueFilePath = cueFilePath };
             var cueDir = Path.GetDirectoryName(cueFilePath) ?? string.Empty;
+            var lines = ReadText(cueFilePath, cueDir).Split('\n');
 
             CueTrackInfo? currentTrack = null;
             string currentAudioFile = string.Empty;
@@ -57,7 +88,7 @@ public static class CueSheetParser
                 var fileMatch = FileRegex.Match(line);
                 if (fileMatch.Success)
                 {
-                    string refName = fileMatch.Groups[1].Value;
+                    string refName = fileMatch.Groups["name"].Value;
                     string candidate = Path.Combine(cueDir, refName);
                     if (File.Exists(candidate))
                     {

@@ -2,7 +2,7 @@ using System.Windows.Input;
 
 namespace VTMediaConvert.Helpers;
 
-public enum QueueShortcut { AddFiles, AddFolder, SelectAll, RemoveSelected, Start, MoveUp, MoveDown }
+public enum QueueShortcut { AddFiles, AddFolder, SelectAll, RemoveSelected, Start, StartSelected, MoveUp, MoveDown }
 
 /// <summary>Keyboard shortcuts of the audio/video queue.</summary>
 internal static class QueueShortcuts
@@ -14,6 +14,7 @@ internal static class QueueShortcuts
         (Key.A, ModifierKeys.Control) => QueueShortcut.SelectAll,
         (Key.Delete, ModifierKeys.None) => QueueShortcut.RemoveSelected,
         (Key.Enter, ModifierKeys.Control) => QueueShortcut.Start,
+        (Key.Enter, ModifierKeys.Control | ModifierKeys.Shift) => QueueShortcut.StartSelected,
         (Key.Up, ModifierKeys.Control) => QueueShortcut.MoveUp,
         (Key.Down, ModifierKeys.Control) => QueueShortcut.MoveDown,
         _ => null

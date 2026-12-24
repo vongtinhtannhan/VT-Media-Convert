@@ -35,7 +35,7 @@ public class MergeSummaryTests
 {
     private static Services.MediaProbeResult Probe(int seconds, int width = 1920, string codec = "h264") => new()
     {
-        Duration = TimeSpan.FromSeconds(seconds), Width = width, Height = 1080, VideoCodec = codec, Fps = 30,
+        Duration = TimeSpan.FromSeconds(seconds), Width = width, Height = 1080, VideoCodec = codec, PixelFormat = "yuv420p", Fps = 30,
         HasVideo = true, HasAudio = true, AudioCodec = "aac", SampleRate = 48000, Channels = 2
     };
 

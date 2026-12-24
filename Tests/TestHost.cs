@@ -19,6 +19,7 @@ internal static class TestHost
         vm.SaveInSourceFolder = false;
         vm.PreserveFolderStructure = false;
         vm.SelectedPostAction = PostConversionAction.None;
+        vm.LaunchProcess = _ => { };
         vm.DeleteSourceAfterConversion = false;
         vm.DeleteImageSourceAfterConversion = false;
         vm.IsFfmpegAvailable = true;

@@ -48,7 +48,12 @@ public sealed class ImageConversionService
                 throw new FileNotFoundException($"Không tìm thấy ảnh watermark: {edits.WatermarkPath}");
             if (HeicDecoder.IsHeif(item.FilePath))
                 decodedHeic = await HeicDecoder.DecodeToTemporaryPngAsync(item.FilePath, cancellationToken);
-            var args = BuildArguments(decodedHeic ?? item.FilePath, outputPath, format, quality, resize, stripExif, isLossless, edits);
+            string input = decodedHeic ?? item.FilePath;
+            bool transparent = format is ImageOutputFormat.JPEG or ImageOutputFormat.BMP or ImageOutputFormat.AVIF &&
+                await HasTransparencyAsync(input, cancellationToken);
+            // AVIF keeps the transparency; JPEG and BMP get a white background instead.
+            item.OutputDiscardedContent |= transparent && format != ImageOutputFormat.AVIF;
+            var args = BuildArguments(input, outputPath, format, quality, resize, stripExif, isLossless, edits, transparent);
             var psi = new ProcessStartInfo(ResolveFfmpeg()) { UseShellExecute = false, CreateNoWindow = true, RedirectStandardError = true };
             foreach (var arg in args) psi.ArgumentList.Add(arg);
 
@@ -90,6 +95,9 @@ public sealed class ImageConversionService
         }
     }
 
+    /// <summary>FFmpeg's AV_FRAME_DATA_EXIF; the sidedata filter has no name for it.</summary>
+    private const int ExifSideDataType = 31;
+
     internal static List<string> BuildArguments(
         string input,
         string output,
@@ -98,7 +106,8 @@ public sealed class ImageConversionService
         ImageResizePreset resize,
         bool stripExif = false,
         bool isLossless = false,
-        ImageEditOptions? edits = null)
+        ImageEditOptions? edits = null,
+        bool transparent = false)
     {
         // Keep warnings (not just errors) so failures are diagnosable; converter parses stderr on failure.
         var args = new List<string> { "-y", "-hide_banner", "-loglevel", "warning", "-i", input };
@@ -112,9 +121,24 @@ public sealed class ImageConversionService
         }
         int? max = resize switch { ImageResizePreset.Max2160 => 2160, ImageResizePreset.Max1440 => 1440, ImageResizePreset.Max1080 => 1080, ImageResizePreset.Max720 => 720, _ => null };
         var filters = BuildEditFilters(edits);
+        // FFmpeg hands EXIF (camera, GPS) to the PNG encoder with the picture itself, out of reach of
+        // -map_metadata. Only that type is removed: deleting all side data would lose the colour profile.
+        if (stripExif) filters.Insert(0, $"sidedata=mode=delete:type={ExifSideDataType}");
+        // Without this the colour hidden under transparent pixels, usually black, would show.
+        if (transparent && format != ImageOutputFormat.AVIF) filters.Insert(0, WhiteBackgroundFilter);
         if (max.HasValue)
             filters.Add($"scale='min({max.Value},iw)':'min({max.Value},ih)':force_original_aspect_ratio=decrease,setsar=1");
-        if (watermark)
+        if (transparent && format == ImageOutputFormat.AVIF)
+        {
+            // AVIF holds transparency as a second, grey picture.
+            filters.Insert(0, "format=rgba");
+            args.AddRange(new[] { "-filter_complex",
+                (watermark ? BuildWatermarkGraph(filters, edits!) : $"[0:v]{string.Join(",", filters)}") +
+                ",split[picture][mask];[picture]format=yuv420p[color];" +
+                "[mask]alphaextract,format=gray,setparams=colorspace=bt709:range=pc[alpha]",
+                "-map", "[color]", "-map", "[alpha]" });
+        }
+        else if (watermark)
             args.AddRange(new[] { "-filter_complex", BuildWatermarkGraph(filters, edits!) });
         else if (filters.Count > 0)
             args.AddRange(new[] { "-vf", string.Join(",", filters) });
@@ -168,7 +192,8 @@ public sealed class ImageConversionService
                     _ => 40
                 };
                 args.AddRange(new[] { "-c:v", "libaom-av1", "-still-picture", "1", "-crf", crf.ToString(), "-b:v", "0",
-                    "-cpu-used", "6", "-pix_fmt", "yuv420p" });
+                    "-cpu-used", "6" });
+                if (!transparent) args.AddRange(new[] { "-pix_fmt", "yuv420p" });
                 break;
             default:
                 args.AddRange(new[] { "-c:v", "tiff", "-compression_algo", "deflate" });
@@ -176,6 +201,33 @@ public sealed class ImageConversionService
         }
         args.Add(output);
         return args;
+    }
+
+    private const string WhiteBackgroundFilter =
+        "format=rgba,split[front][back];[back]drawbox=color=white:replace=1:thickness=fill[white];[white][front]overlay=format=auto,format=rgb24";
+
+    /// <summary>
+    /// True when at least one pixel is not fully opaque. Many pictures (screenshots) have an alpha channel that is
+    /// opaque everywhere, so the channel alone means nothing.
+    /// </summary>
+    internal static async Task<bool> HasTransparencyAsync(string path, CancellationToken cancellationToken)
+    {
+        if (Path.GetExtension(path).ToLowerInvariant() is ".jpg" or ".jpeg") return false;
+        var psi = new ProcessStartInfo(ResolveFfmpeg()) { UseShellExecute = false, CreateNoWindow = true, RedirectStandardOutput = true, RedirectStandardError = true };
+        foreach (string arg in new[] { "-hide_banner", "-loglevel", "error", "-i", path, "-frames:v", "1",
+                     "-vf", "format=rgba,alphaextract,signalstats,metadata=print:key=lavfi.signalstats.YMIN:file=-", "-f", "null", "NUL" })
+            psi.ArgumentList.Add(arg);
+        using var process = Process.Start(psi);
+        if (process is null) return false;
+        using var kill = cancellationToken.Register(() => TryKill(process));
+        var errors = process.StandardError.ReadToEndAsync(CancellationToken.None);
+        string output = await process.StandardOutput.ReadToEndAsync(CancellationToken.None);
+        await errors;
+        await process.WaitForExitAsync(CancellationToken.None);
+        cancellationToken.ThrowIfCancellationRequested();
+        // A picture that cannot be read fails in the conversion itself, with a proper message.
+        var minimum = System.Text.RegularExpressions.Regex.Match(output, @"YMIN=(\d+)");
+        return minimum.Success && int.Parse(minimum.Groups[1].Value, System.Globalization.CultureInfo.InvariantCulture) < 255;
     }
 
     private static List<string> BuildEditFilters(ImageEditOptions? edits)

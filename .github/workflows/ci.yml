@@ -27,8 +27,6 @@ jobs:
             & ".\tools\$name" -hide_banner -version
             if ($LASTEXITCODE -ne 0) { throw "tools\$name does not run (exit code $LASTEXITCODE)." }
           }
-          # The build only copies ffmpeg.exe next to the app: the tests find ffprobe on PATH.
-          "$PWD\tools" | Out-File $env:GITHUB_PATH -Append
       - uses: actions/setup-dotnet@v4
         with:
           dotnet-version: 10.0.x

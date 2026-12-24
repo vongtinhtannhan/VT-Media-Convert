@@ -47,6 +47,8 @@ public sealed class VideoEditService
     {
         if (probes.Count == 0) return false;
         var first = probes[0];
+        // What could not be read cannot be called equal; joining different streams breaks playback.
+        if (first.PixelFormat.Length == 0 || first.Fps <= 0) return false;
         return probes.All(p =>
             p.VideoCodec == first.VideoCodec && p.Width == first.Width && p.Height == first.Height &&
             p.PixelFormat == first.PixelFormat && p.VideoProfile == first.VideoProfile && p.Rotation == first.Rotation &&

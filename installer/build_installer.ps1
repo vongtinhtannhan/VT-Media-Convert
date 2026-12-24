@@ -43,6 +43,9 @@ if ($LASTEXITCODE -ne 0) {
 if (-not (Test-Path $portableExe)) {
     throw "Publish completed but expected executable was not found: $portableExe"
 }
+if (-not (Test-Path (Join-Path $publishDir "tools\ffprobe.exe"))) {
+    Write-Warning "tools\ffprobe.exe is missing: the package will read media details through FFmpeg only, which is less accurate."
+}
 # LibVLC plugin cache: without it every app start loads all ~320 plugin DLLs.
 # Each step runs in a child process so the LibVLC DLLs are unlocked again before packaging.
 Write-Host "Creating LibVLC plugin cache..." -ForegroundColor Yellow

@@ -11,3 +11,4 @@ TestResults/
 *.key
 test_spec.png
 tools/ffmpeg.exe
+tools/ffprobe.exe
