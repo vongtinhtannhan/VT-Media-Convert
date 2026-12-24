@@ -8,7 +8,7 @@ jobs:
   build-test:
     runs-on: windows-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       # ffmpeg.exe is not stored in the repo (222 MB, GPL build): fetch it for the build and the tests.
       # Same "full" build that releases ship: the "essentials" build (Chocolatey's ffmpeg) has no soxr or SVT-AV1.
       - name: Get FFmpeg
@@ -27,7 +27,7 @@ jobs:
             & ".\tools\$name" -hide_banner -version
             if ($LASTEXITCODE -ne 0) { throw "tools\$name does not run (exit code $LASTEXITCODE)." }
           }
-      - uses: actions/setup-dotnet@v4
+      - uses: actions/setup-dotnet@v6
         with:
           dotnet-version: 10.0.x
       - run: dotnet build VTMediaConvert.csproj -c Release -warnaserror
