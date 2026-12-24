@@ -186,3 +186,7 @@ Thay đổi hành vi cần biết:
 Kiểm thử: 31 ca mới trong `Tests/ReviewDecember23WorkflowTests.cs`; toàn bộ 505/505 qua. Bản dựng Release không có cảnh báo.
 
 Chưa thử: tắt máy thật (test thay lệnh tắt máy bằng lệnh giả) và thao tác trực tiếp trên ứng dụng đang chạy. Giao diện mới xem qua ảnh dựng từ cửa sổ thật, ở bề rộng 980 và 1280.
+
+## 10. ffprobe tải khi cần (24/12/2026)
+
+Thay cho cách đóng gói ở mục 8: bộ cài không còn kèm `ffprobe.exe`. Khi thêm video hoặc mở công cụ cắt/ghép mà máy chưa có ffprobe, ứng dụng hỏi rồi tải gói FFmpeg "essentials" 9.0.1 (111 MB, địa chỉ và SHA-256 ghim trong mã), giữ `ffprobe.exe` ở `%LOCALAPPDATA%\VTMediaConvert\tools`. Không hỏi khi chạy `--start` hoặc Watch Folder.

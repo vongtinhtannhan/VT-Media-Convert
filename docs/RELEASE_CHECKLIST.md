@@ -10,7 +10,8 @@ dotnet publish .\VTMediaConvert.csproj -p:PublishProfile=win-x64 --no-restore
 
 ## Kiểm tra gói
 
-- Xác nhận `tools\ffmpeg.exe` và `tools\ffprobe.exe` (cùng bản "full") xuất hiện trong thư mục publish.
+- Xác nhận `tools\ffmpeg.exe` xuất hiện trong thư mục publish và `tools\ffprobe.exe` không có trong đó (ứng dụng tự tải khi cần).
+- Trên máy không có ffprobe: thêm một video, đồng ý tải, kiểm tra tệp `%LOCALAPPDATA%\VTMediaConvert\tools\ffprobe.exe`.
 - Xác nhận `libvlc\win-x64\plugins\plugins.dat` có trong gói (do `installer\build_installer.ps1` tạo, không có khi chỉ chạy `dotnet publish`). Sau khi cài đặt hoặc giải nén, kiểm tra bằng `powershell -File installer\vlc_plugin_cache.ps1 -LibVlcDir "<thư mục cài>\libvlc\win-x64" -CheckOnly`.
 - Chạy ứng dụng trên máy không có .NET SDK; probe FFmpeg phải hoàn tất nền và không treo UI.
 - Kiểm tra icon taskbar, shortcut và Add/Remove Programs hiển thị `VT Media Convert`.

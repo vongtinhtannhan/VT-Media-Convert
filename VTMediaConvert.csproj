@@ -49,9 +49,10 @@
     <Content Include="tools\ffmpeg.exe" Condition="Exists('tools\ffmpeg.exe')"
              CopyToOutputDirectory="PreserveNewest"
              CopyToPublishDirectory="PreserveNewest" />
+    <!-- For builds and tests only: too large to ship, the app downloads it when needed. -->
     <Content Include="tools\ffprobe.exe" Condition="Exists('tools\ffprobe.exe')"
              CopyToOutputDirectory="PreserveNewest"
-             CopyToPublishDirectory="PreserveNewest" />
+             CopyToPublishDirectory="Never" />
     <Content Include="docs\THIRD_PARTY_NOTICES.md"
              Link="THIRD_PARTY_NOTICES.md"
              CopyToOutputDirectory="PreserveNewest"

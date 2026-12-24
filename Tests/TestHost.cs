@@ -20,6 +20,7 @@ internal static class TestHost
         vm.PreserveFolderStructure = false;
         vm.SelectedPostAction = PostConversionAction.None;
         vm.LaunchProcess = _ => { };
+        vm.HasFfprobe = () => true; // never offer the real download during tests
         vm.DeleteSourceAfterConversion = false;
         vm.DeleteImageSourceAfterConversion = false;
         vm.IsFfmpegAvailable = true;

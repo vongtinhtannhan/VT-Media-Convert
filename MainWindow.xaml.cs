@@ -289,6 +289,9 @@ public partial class MainWindow : FluentWindow
             _videoTools.Activate();
             return;
         }
+        // Joining videos relies on frame rate and rotation, which only ffprobe reads reliably.
+        await ViewModel.OfferFfprobeAsync();
+        if (_videoTools is not null) return;
 
         _videoTools = new Controls.VideoToolsWindow(ViewModel, async () => (await StartVideoPreviewInit()).Lib) { Owner = this };
         _videoTools.Closed += (_, _) => _videoTools = null;

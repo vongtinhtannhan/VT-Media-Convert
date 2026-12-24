@@ -1593,6 +1593,11 @@ public partial class MainViewModel : ObservableObject, IDisposable
             return;
         }
 
+        // A command line with --start runs unattended: no question then.
+        if (request is not { StartConversion: true } &&
+            toAdd.Any(path => AudioMetadataService.IsVideoExtension(Path.GetExtension(path))))
+            await OfferFfprobeAsync(cancellationToken);
+
         OverallProgressText = $"Đang nạp thông tin {toAdd.Count + cueTracks.Count + discImageTracks.Count} mục...";
 
         var metadataPaths = toAdd

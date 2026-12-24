@@ -51,6 +51,9 @@ public static class FfmpegLocator
         }
     }
 
+    /// <summary>Where <see cref="FfprobeInstaller"/> puts the downloaded ffprobe; the app folder may be read-only.</summary>
+    internal static string DownloadedFfprobePath => Path.Combine(AppPaths.LocalDirectory, "tools", "ffprobe.exe");
+
     /// <summary>Resolve ffprobe path (sibling of ffmpeg, or PATH). Returns null when unavailable.</summary>
     public static string? ResolveFfprobePath()
     {
@@ -74,7 +77,10 @@ public static class FfmpegLocator
             string bundled = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "tools", "ffprobe.exe");
             if (File.Exists(bundled)) return _cachedFfprobe = bundled;
 
-            // 3. PATH lookup
+            // 3. Downloaded on demand
+            if (File.Exists(DownloadedFfprobePath)) return _cachedFfprobe = DownloadedFfprobePath;
+
+            // 4. PATH lookup
             string? pathEnv = Environment.GetEnvironmentVariable("PATH");
             if (!string.IsNullOrEmpty(pathEnv))
             {
