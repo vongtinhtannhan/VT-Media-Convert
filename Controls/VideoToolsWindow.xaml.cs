@@ -17,7 +17,7 @@ namespace VTMediaConvert.Controls;
 /// <summary>Cut/GIF and join videos. The work lives in the view model; this window only previews.</summary>
 public partial class VideoToolsWindow : Window
 {
-    private readonly MainViewModel _viewModel;
+    private readonly VideoToolsViewModel _viewModel;
     private readonly Func<Task<LibVLC>> _libVlc;
     private readonly DispatcherTimer _timer = new() { Interval = TimeSpan.FromMilliseconds(200) };
     private MediaPlayer? _player;
@@ -26,7 +26,7 @@ public partial class VideoToolsWindow : Window
     private bool _closed;
     private CancellationTokenSource? _filmstripCts;
 
-    internal VideoToolsWindow(MainViewModel viewModel, Func<Task<LibVLC>> libVlc)
+    internal VideoToolsWindow(VideoToolsViewModel viewModel, Func<Task<LibVLC>> libVlc)
     {
         _viewModel = viewModel;
         _libVlc = libVlc;
@@ -46,15 +46,15 @@ public partial class VideoToolsWindow : Window
     {
         switch (e.PropertyName)
         {
-            case nameof(MainViewModel.VideoToolFile):
+            case nameof(VideoToolsViewModel.VideoToolFile):
                 _ = LoadFilmstripAsync();
                 await LoadPreviewAsync();
                 break;
             // Show the frame under a mark while it is being dragged.
-            case nameof(MainViewModel.VideoMarkInSeconds) when Mouse.LeftButton == MouseButtonState.Pressed:
+            case nameof(VideoToolsViewModel.VideoMarkInSeconds) when Mouse.LeftButton == MouseButtonState.Pressed:
                 Seek(_viewModel.VideoMarkInSeconds);
                 break;
-            case nameof(MainViewModel.VideoMarkOutSeconds) when Mouse.LeftButton == MouseButtonState.Pressed:
+            case nameof(VideoToolsViewModel.VideoMarkOutSeconds) when Mouse.LeftButton == MouseButtonState.Pressed:
                 Seek(_viewModel.VideoMarkOutSeconds);
                 break;
         }

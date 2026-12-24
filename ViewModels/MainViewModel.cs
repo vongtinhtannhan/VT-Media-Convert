@@ -576,6 +576,9 @@ public partial class MainViewModel : ObservableObject, IDisposable
             });
         _discRipService = discRipService ?? new DiscRipService();
         _dialogs = dialogService ?? new WpfDialogService();
+        // Before anything below changes a property: the busy state reads it.
+        VideoTools = new VideoToolsViewModel(this);
+        VideoTools.PropertyChanged += OnVideoToolsPropertyChanged;
         _conversionQueueStore = queueStore ?? new ConversionQueueStore();
         _queueSaveTimer = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(800) };
         _queueSaveTimer.Tick += OnQueueSaveTimerTick;
@@ -3683,7 +3686,7 @@ public partial class MainViewModel : ObservableObject, IDisposable
         try { _imageOperationCts?.Cancel(); } catch { }
         try { _audioEditOperationCts?.Cancel(); } catch { }
         try { _replayGainCts?.Cancel(); } catch { }
-        try { _videoToolCts?.Cancel(); } catch { }
+        try { VideoTools.CancelVideoTool(); } catch { }
         StopAiOperation();
         try { _activeImportCts?.Cancel(); } catch { }
         _audioPlayer.Dispose();

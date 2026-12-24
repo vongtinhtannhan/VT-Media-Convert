@@ -74,14 +74,14 @@ public sealed class MergeListMoveTests
             var vm = TestHost.CreateViewModel(temp.Path);
             try
             {
-                vm.AddMergeVideos(["a.mp4", "b.mp4", "c.mp4", "d.mp4"]);
-                var a = vm.MergeVideos[0];
+                vm.VideoTools.AddMergeVideos(["a.mp4", "b.mp4", "c.mp4", "d.mp4"]);
+                var a = vm.VideoTools.MergeVideos[0];
 
-                vm.MoveMergeVideoTo(a, vm.MergeVideos[2]);      // a lands where c was
-                CollectionAssert.AreEqual(new[] { "b.mp4", "c.mp4", "a.mp4", "d.mp4" }, vm.MergeVideos.Select(v => v.Path).ToArray());
+                vm.VideoTools.MoveMergeVideoTo(a, vm.VideoTools.MergeVideos[2]);      // a lands where c was
+                CollectionAssert.AreEqual(new[] { "b.mp4", "c.mp4", "a.mp4", "d.mp4" }, vm.VideoTools.MergeVideos.Select(v => v.Path).ToArray());
 
-                vm.MoveMergeVideoTo(vm.MergeVideos[0], null);   // empty area: to the end
-                CollectionAssert.AreEqual(new[] { "c.mp4", "a.mp4", "d.mp4", "b.mp4" }, vm.MergeVideos.Select(v => v.Path).ToArray());
+                vm.VideoTools.MoveMergeVideoTo(vm.VideoTools.MergeVideos[0], null);   // empty area: to the end
+                CollectionAssert.AreEqual(new[] { "c.mp4", "a.mp4", "d.mp4", "b.mp4" }, vm.VideoTools.MergeVideos.Select(v => v.Path).ToArray());
             }
             finally { vm.Dispose(); }
             return Task.CompletedTask;

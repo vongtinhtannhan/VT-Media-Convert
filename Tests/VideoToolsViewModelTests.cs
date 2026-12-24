@@ -16,13 +16,13 @@ public sealed class VideoToolsViewModelTests
             var vm = TestHost.CreateViewModel(temp.Path);
             try
             {
-                await vm.OpenVideoToolFileAsync(video);
-                Assert.AreEqual(0, vm.VideoMarkInSeconds);
-                Assert.AreEqual(4, vm.VideoMarkOutSeconds, 0.2);
+                await vm.VideoTools.OpenVideoToolFileAsync(video);
+                Assert.AreEqual(0, vm.VideoTools.VideoMarkInSeconds);
+                Assert.AreEqual(4, vm.VideoTools.VideoMarkOutSeconds, 0.2);
 
-                vm.VideoMarkInSeconds = 3;
-                vm.VideoMarkOutSeconds = 1;
-                Assert.IsLessThanOrEqualTo(vm.VideoMarkOutSeconds, vm.VideoMarkInSeconds);
+                vm.VideoTools.VideoMarkInSeconds = 3;
+                vm.VideoTools.VideoMarkOutSeconds = 1;
+                Assert.IsLessThanOrEqualTo(vm.VideoTools.VideoMarkOutSeconds, vm.VideoTools.VideoMarkInSeconds);
             }
             finally { vm.Dispose(); }
         });
@@ -40,13 +40,13 @@ public sealed class VideoToolsViewModelTests
             try
             {
                 vm.OutputDirectory = Path.Combine(temp.Path, "out");
-                await vm.OpenVideoToolFileAsync(video);
-                vm.VideoMarkInSeconds = 1;
-                vm.VideoMarkOutSeconds = 3;
+                await vm.VideoTools.OpenVideoToolFileAsync(video);
+                vm.VideoTools.VideoMarkInSeconds = 1;
+                vm.VideoTools.VideoMarkOutSeconds = 3;
 
-                await vm.TrimVideoPreciseCommand.ExecuteAsync(null);
+                await vm.VideoTools.TrimVideoPreciseCommand.ExecuteAsync(null);
 
-                Assert.IsFalse(vm.IsVideoToolBusy);
+                Assert.IsFalse(vm.VideoTools.IsVideoToolBusy);
                 Assert.IsFalse(vm.IsAnyTaskRunning);
                 string output = Directory.GetFiles(vm.OutputDirectory).Single();
                 Assert.AreEqual(2, (await VideoTestFiles.ProbeAsync(output)).Duration.TotalSeconds, 0.15);
@@ -65,7 +65,7 @@ public sealed class VideoToolsViewModelTests
             var vm = TestHost.CreateViewModel(temp.Path);
             try
             {
-                var window = new VTMediaConvert.Controls.VideoToolsWindow(vm,
+                var window = new VTMediaConvert.Controls.VideoToolsWindow(vm.VideoTools,
                     () => Task.FromException<LibVLCSharp.Shared.LibVLC>(new InvalidOperationException("không dùng trong test")));
                 var panel = new VTMediaConvert.Controls.VideoAdjustPanel { DataContext = vm };
                 Assert.IsNotNull(window.Content);
@@ -87,14 +87,14 @@ public sealed class VideoToolsViewModelTests
             var vm = TestHost.CreateViewModel(temp.Path);
             try
             {
-                vm.AddMergeVideos(["1.mp4", "2.mp4", "ghi chú.txt"]);
-                CollectionAssert.AreEqual(new[] { "1.mp4", "2.mp4" }, vm.MergeVideos.Select(v => v.Path).ToList());
+                vm.VideoTools.AddMergeVideos(["1.mp4", "2.mp4", "ghi chú.txt"]);
+                CollectionAssert.AreEqual(new[] { "1.mp4", "2.mp4" }, vm.VideoTools.MergeVideos.Select(v => v.Path).ToList());
 
-                vm.MoveMergeVideo(vm.MergeVideos[1], -1);
-                Assert.AreEqual("2.mp4", vm.MergeVideos[0].Path);
+                vm.VideoTools.MoveMergeVideo(vm.VideoTools.MergeVideos[1], -1);
+                Assert.AreEqual("2.mp4", vm.VideoTools.MergeVideos[0].Path);
 
-                vm.RemoveMergeVideoCommand.Execute(vm.MergeVideos[0]);
-                Assert.HasCount(1, vm.MergeVideos);
+                vm.VideoTools.RemoveMergeVideoCommand.Execute(vm.VideoTools.MergeVideos[0]);
+                Assert.HasCount(1, vm.VideoTools.MergeVideos);
             }
             finally { vm.Dispose(); }
             return Task.CompletedTask;

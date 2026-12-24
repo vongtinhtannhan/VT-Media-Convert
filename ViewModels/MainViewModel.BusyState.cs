@@ -16,7 +16,7 @@ public partial class MainViewModel
     private bool _wasAnyTaskRunning;
 
     public bool IsAnyTaskRunning => IsConverting || IsImageConverting || IsAiBusy || IsAudioEditing || IsAudioCdBusy ||
-        IsReplayGainScanning || IsVideoToolBusy;
+        IsReplayGainScanning || VideoTools.IsVideoToolBusy;
 
     /// <summary>Progress (0-100) of the running task, whichever tab is open.</summary>
     public double RunningTaskPercent =>
@@ -26,7 +26,7 @@ public partial class MainViewModel
         : IsAudioEditing ? AudioEditProgress
         : IsAudioCdBusy ? AudioCdProgress
         : IsReplayGainScanning ? ReplayGainProgress
-        : IsVideoToolBusy ? VideoToolProgress
+        : VideoTools.IsVideoToolBusy ? VideoTools.VideoToolProgress
         : 0;
 
     protected override void OnPropertyChanged(PropertyChangedEventArgs e)
@@ -35,28 +35,31 @@ public partial class MainViewModel
         switch (e.PropertyName)
         {
             case nameof(IsConverting) or nameof(IsImageConverting) or nameof(IsAiBusy)
-                or nameof(IsAudioEditing) or nameof(IsAudioCdBusy) or nameof(IsReplayGainScanning)
-                or nameof(IsVideoToolBusy):
-                // Only a run that starts from idle clears it: tasks can overlap.
-                if (IsAnyTaskRunning && !_wasAnyTaskRunning) HasUnseenFailure = false;
-                _wasAnyTaskRunning = IsAnyTaskRunning;
-                KeepAwake.Set(ShouldStayAwake);
-                base.OnPropertyChanged(new PropertyChangedEventArgs(nameof(IsAnyTaskRunning)));
-                base.OnPropertyChanged(new PropertyChangedEventArgs(nameof(RunningTaskPercent)));
+                or nameof(IsAudioEditing) or nameof(IsAudioCdBusy) or nameof(IsReplayGainScanning):
+                OnBusyChanged();
                 break;
             case nameof(IsQueuePaused) or nameof(IsShutdownPending):
                 KeepAwake.Set(ShouldStayAwake);
                 break;
             case nameof(OverallProgress) or nameof(ImageOverallProgress) or nameof(AiProgress)
-                or nameof(AudioEditProgress) or nameof(AudioCdProgress) or nameof(ReplayGainProgress)
-                or nameof(VideoToolProgress):
+                or nameof(AudioEditProgress) or nameof(AudioCdProgress) or nameof(ReplayGainProgress):
                 base.OnPropertyChanged(new PropertyChangedEventArgs(nameof(RunningTaskPercent)));
                 break;
         }
     }
 
+    private void OnBusyChanged()
+    {
+        // Only a run that starts from idle clears it: tasks can overlap.
+        if (IsAnyTaskRunning && !_wasAnyTaskRunning) HasUnseenFailure = false;
+        _wasAnyTaskRunning = IsAnyTaskRunning;
+        KeepAwake.Set(ShouldStayAwake);
+        base.OnPropertyChanged(new PropertyChangedEventArgs(nameof(IsAnyTaskRunning)));
+        base.OnPropertyChanged(new PropertyChangedEventArgs(nameof(RunningTaskPercent)));
+    }
+
     // A paused queue does no work, so the computer may sleep unless something else is running.
     private bool ShouldStayAwake =>
         (IsConverting && !IsQueuePaused) || IsImageConverting || IsAiBusy || IsAudioEditing || IsAudioCdBusy ||
-        IsReplayGainScanning || IsVideoToolBusy || IsShutdownPending;
+        IsReplayGainScanning || VideoTools.IsVideoToolBusy || IsShutdownPending;
 }

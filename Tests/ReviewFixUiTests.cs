@@ -20,7 +20,7 @@ public sealed class ReviewFixUiTests
             var vm = TestHost.CreateViewModel(temp.Path);
             try
             {
-                vm.IsVideoToolBusy = true; // something else keeps running meanwhile
+                vm.VideoTools.IsVideoToolBusy = true; // something else keeps running meanwhile
 
                 vm.ImageFiles.Add(new ImageFileItem { FilePath = Path.Combine(temp.Path, "mất.png") });
                 await vm.CreateImagePdfAsync(Path.Combine(temp.Path, "lỗi.pdf"));
@@ -29,7 +29,7 @@ public sealed class ReviewFixUiTests
                 vm.ImageFiles.Clear();
                 vm.ImageFiles.Add(new ImageFileItem { FilePath = good });
                 await vm.CreateImagePdfAsync(Path.Combine(temp.Path, "được.pdf"));
-                vm.IsVideoToolBusy = false;
+                vm.VideoTools.IsVideoToolBusy = false;
                 Assert.IsTrue(vm.HasUnseenFailure);
 
                 vm.IsAudioEditing = true; // a new run from idle starts clean

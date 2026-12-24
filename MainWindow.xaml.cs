@@ -293,13 +293,13 @@ public partial class MainWindow : FluentWindow
         await ViewModel.OfferFfprobeAsync();
         if (_videoTools is not null) return;
 
-        _videoTools = new Controls.VideoToolsWindow(ViewModel, async () => (await StartVideoPreviewInit()).Lib) { Owner = this };
+        _videoTools = new Controls.VideoToolsWindow(ViewModel.VideoTools, async () => (await StartVideoPreviewInit()).Lib) { Owner = this };
         _videoTools.Closed += (_, _) => _videoTools = null;
         _videoTools.Show();
         // Start with the video the user ticked in the queue, if any.
         var ticked = ViewModel.AudioFiles.FirstOrDefault(item => item.IsSelected && item.IsVideo);
-        if (ticked is not null && !ViewModel.IsVideoToolBusy && System.IO.File.Exists(ticked.FilePath))
-            await ViewModel.OpenVideoToolFileAsync(ticked.FilePath);
+        if (ticked is not null && !ViewModel.VideoTools.IsVideoToolBusy && System.IO.File.Exists(ticked.FilePath))
+            await ViewModel.VideoTools.OpenVideoToolFileAsync(ticked.FilePath);
     }
 
     private void UpdateTaskbarProgress()

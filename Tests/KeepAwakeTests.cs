@@ -40,7 +40,7 @@ public sealed class KeepAwakeTests
                     value => vm.IsAiBusy = value,
                     value => vm.IsAudioEditing = value,
                     value => vm.IsAudioCdBusy = value,
-                    value => vm.IsVideoToolBusy = value
+                    value => vm.VideoTools.IsVideoToolBusy = value
                 ];
                 foreach (var set in tasks)
                 {
