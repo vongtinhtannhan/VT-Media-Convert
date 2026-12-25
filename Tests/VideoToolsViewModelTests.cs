@@ -65,9 +65,9 @@ public sealed class VideoToolsViewModelTests
             var vm = TestHost.CreateViewModel(temp.Path);
             try
             {
-                var window = new VTMediaConvert.Controls.VideoToolsWindow(vm.VideoTools,
-                    () => Task.FromException<LibVLCSharp.Shared.LibVLC>(new InvalidOperationException("không dùng trong test")));
-                var panel = new VTMediaConvert.Controls.VideoAdjustPanel { DataContext = vm };
+                var window = TestHost.LoadXaml(() => new VTMediaConvert.Controls.VideoToolsWindow(vm.VideoTools,
+                    () => Task.FromException<LibVLCSharp.Shared.LibVLC>(new InvalidOperationException("không dùng trong test"))));
+                var panel = TestHost.LoadXaml(() => new VTMediaConvert.Controls.VideoAdjustPanel { DataContext = vm });
                 Assert.IsNotNull(window.Content);
                 Assert.IsNotNull(panel.Content);
                 window.Close();

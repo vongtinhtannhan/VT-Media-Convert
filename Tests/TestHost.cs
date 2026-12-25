@@ -10,6 +10,17 @@ namespace VTMediaConvert.Tests;
 /// <summary>Shared plumbing for tests that drive the real view model.</summary>
 internal static class TestHost
 {
+    /// <summary>
+    /// WPF cannot load XAML from one assembly on several threads at once (PackagePart is not thread-safe),
+    /// so tests that build windows or panels in parallel take turns through here.
+    /// </summary>
+    public static T LoadXaml<T>(Func<T> create)
+    {
+        lock (XamlLoadGate) return create();
+    }
+
+    private static readonly object XamlLoadGate = new();
+
     public static MainViewModel CreateViewModel(string root, IAudioConverterService? converter = null, IDialogService? dialogs = null)
     {
         var vm = new MainViewModel(new AudioMetadataService(), converter ?? new RecordingConverter(),

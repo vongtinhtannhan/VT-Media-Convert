@@ -9,8 +9,8 @@ namespace VTMediaConvert.Tests;
 [TestClass]
 public sealed class VideoToolsCharacterizationTests
 {
-    private static VideoToolsWindow NewWindow(MainViewModel vm) => new(vm.VideoTools,
-        () => Task.FromException<LibVLCSharp.Shared.LibVLC>(new InvalidOperationException("không dùng trong test")));
+    private static VideoToolsWindow NewWindow(MainViewModel vm) => TestHost.LoadXaml(() => new VideoToolsWindow(vm.VideoTools,
+        () => Task.FromException<LibVLCSharp.Shared.LibVLC>(new InvalidOperationException("không dùng trong test"))));
 
     [TestMethod]
     public async Task BusyAndProgressReachTheAppStatus()
