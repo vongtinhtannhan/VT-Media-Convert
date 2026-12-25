@@ -158,6 +158,8 @@ public sealed class QueuePersistenceTests
                 }
 
                 WaitForBindings("chờ hàng đợi ảnh AI nhận danh sách mục");
+                // Pumping the dispatcher must not run the real app startup next to the window under test.
+                Assert.AreEqual(1, app.Windows.OfType<MainWindow>().Count(), "App.OnStartup đã chạy trong tiến trình test.");
                 aiPanel.Selection.Add(first);
                 aiPanel.Selection.Add(third);
                 var remove = (ButtonBase)window.FindName("RemoveAiSelectionButton");

@@ -70,6 +70,10 @@ public partial class App : Application
     {
         base.OnStartup(e);
 
+        // Tests that construct App also get this call once their dispatcher runs: start nothing there.
+        if (System.Reflection.Assembly.GetEntryAssembly() != typeof(App).Assembly)
+            return;
+
         bool createdNew = EnsureSingleInstanceMutex();
         var commandLine = CommandLineOptions.Parse(e.Args);
 

@@ -14,7 +14,8 @@ namespace VTMediaConvert.Tests;
 [TestClass]
 public class ConverterTests
 {
-    private static string _sampleFlac = Path.Combine(Path.GetTempPath(), "test_hires_96k.flac");
+    // One file per test process: a shared name lets a second run delete or half-write it.
+    private static readonly string _sampleFlac = Path.Combine(Path.GetTempPath(), $"vt_test_hires_96k_{Guid.NewGuid():N}.flac");
 
     [TestMethod]
     public void MidiTranscription_DetectsA4FromSyntheticMonophonicTone()
@@ -159,24 +160,29 @@ public class ConverterTests
     public static void Setup(TestContext context)
     {
         // Generate a 3-second 96kHz 24-bit FLAC audio file using ffmpeg for reproducible testing
-        if (!File.Exists(_sampleFlac))
+        try
         {
-            try
+            var psi = new ProcessStartInfo
             {
-                var psi = new ProcessStartInfo
-                {
-                    FileName = GetFfmpegExecutable(),
-                    ArgumentList = { "-y", "-f", "lavfi", "-i", "sine=frequency=440:duration=3", "-c:a", "flac", "-ar", "96000", "-sample_fmt", "s32", _sampleFlac },
-                    UseShellExecute = false,
-                    CreateNoWindow = true
-                };
-                using var proc = Process.Start(psi);
-                proc?.WaitForExit(5000);
-            }
-            catch (Win32Exception)
+                FileName = GetFfmpegExecutable(),
+                ArgumentList = { "-y", "-f", "lavfi", "-i", "sine=frequency=440:duration=3", "-c:a", "flac", "-ar", "96000", "-sample_fmt", "s32", _sampleFlac },
+                UseShellExecute = false,
+                CreateNoWindow = true
+            };
+            using var proc = Process.Start(psi)!;
+            // Generous: a loaded machine can take a while, and a half-written file must not be used.
+            if (!proc.WaitForExit(60_000))
             {
-                // Integration tests become Inconclusive below when FFmpeg is unavailable.
+                proc.Kill();
+                proc.WaitForExit();
+                File.Delete(_sampleFlac);
+                Assert.Fail("FFmpeg did not create the sample file within 60 seconds.");
             }
+            Assert.AreEqual(0, proc.ExitCode, "FFmpeg could not create the sample file.");
+        }
+        catch (Win32Exception)
+        {
+            // Integration tests become Inconclusive below when FFmpeg is unavailable.
         }
     }
 
