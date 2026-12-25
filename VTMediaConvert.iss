@@ -4,7 +4,7 @@
 ; Dòng lệnh: Setup.exe /PORTABLE=1 chọn sẵn chế độ Portable; /SILENT /PORTABLE=1 /DIR="D:\VTMC" cài Portable im lặng.
 
 #define MyAppName "VT Media Convert"
-#define MyAppVersion "1.0.33"
+#define MyAppVersion "1.0.34"
 #define MyAppPublisher "VPP Đặng Ngoan"
 #define MyAppAuthor "Vong Tình Tán Nhân"
 #define MyAppURL "http://vppdangngoan.shop/"
