@@ -12,3 +12,6 @@ TestResults/
 test_spec.png
 tools/ffmpeg.exe
 tools/ffprobe.exe
+
+# Knowledge graph sinh boi graphify
+graphify-out/
